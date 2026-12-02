@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>body, html {
+    margin: 0;
+    height: 100%;
+    background-color: #000000; /* Use #0067c0 for Windows accent blue */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #ffffff;
+    user-select: none;
+  }
+
+  .win11-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .win11-spinner {
+    width: 48px;
+    height: 48px;
+    animation: rotate 2s linear infinite;
+  }
+
+  .win11-spinner circle {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+    animation: dash 1.5s ease-in-out infinite;
+  }
+
+  .win11-text {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    margin: 0;
+    text-align: center;
+  }
+
+  @keyframes rotate {
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes dash {
+    0% {
+      stroke-dasharray: 1, 150;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 90, 150;
+      stroke-dashoffset: -35;
+    }
+    100% {
+      stroke-dasharray: 90, 150;
+      stroke-dashoffset: -124;
+    }
+  }</style></head><body><div class="win11-loader"><svg class="win11-spinner" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20"></circle></svg><p class="win11-text">Restarting</p></div></body></html>
