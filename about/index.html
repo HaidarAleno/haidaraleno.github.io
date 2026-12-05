@@ -1,1 +1,69 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About me</title></head><body><h2>I'm a programmer that just want to do things.</h2><h3>I can do: C++, C, C#, Python, Luau, JavaScript, HTML, a bit of Assembly.</h3><h3>I still want to learn: Pre-calculus, math, physics, Rust, more of JS, C++, and etc..</h3><h3>Current tools: Visual Studio Code [main code editor], Visual Studio</h3><a href="../">Back to homepage</a><br><br><h2>I got these questions for you to answer ;></h2><br><img src="../assets/1d434b9178.png" height="500"></body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161616"><meta name="description" content="A little about the programmer behind Oorecco."><title>About me · Oorecco</title><link rel="stylesheet" href="../tools/942b149410.css"><script src="../tools/32225ce4d8.js" defer="defer"></script><style>/* Changed: page-specific layout adds an About page without duplicating the shared site theme. */
+    .about-shell { width: min(100% - 32px, 980px); padding-top: 30px; }
+    .about-heading { display: flex; align-items: flex-start; gap: 20px; }
+    .about-heading-copy { min-width: 0; }
+    .about-kicker {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px;
+      color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .about-kicker::before { width: 20px; height: 1px; background: currentColor; content: ""; }
+    .about-title { margin: 0; font-size: clamp(27px, 4vw, 38px); line-height: 1.12; letter-spacing: -1.1px; }
+    .about-lead { max-width: 660px; margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .about-topbar { align-items: flex-start; margin-bottom: 24px; }
+    .about-back {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 15px;
+      color: var(--muted); font-size: 12px; font-weight: 600; transition: color 160ms ease, transform 160ms ease;
+    }
+    .about-back:hover { color: var(--text); transform: translateX(-2px); }
+    .about-back svg { width: 15px; height: 15px; }
+    .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .about-card { min-width: 0; padding: 19px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-bg); animation: content-in 300ms ease both; }
+    .about-card:nth-child(2) { animation-delay: 45ms; }
+    .about-card:nth-child(3) { animation-delay: 90ms; }
+    .about-card:nth-child(4) { animation-delay: 135ms; }
+    .about-card-head { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
+    .about-card-icon {
+      width: 37px; height: 37px; display: grid; place-items: center; flex: 0 0 auto;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--soft-bg);
+      color: var(--text); font-size: 17px; font-weight: 700;
+    }
+    .about-card h2 { margin: 0; font-size: 15px; letter-spacing: -.15px; }
+    .about-card-intro { margin: -5px 0 13px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .about-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .about-tag {
+      display: inline-flex; align-items: center; min-height: 29px; padding: 6px 9px;
+      border: 1px solid var(--border); border-radius: 6px; background: var(--soft-bg);
+      color: var(--text); font-size: 11px; font-weight: 600; line-height: 1.25;
+    }
+    .about-tag.primary { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); background: color-mix(in srgb, var(--accent) 13%, var(--panel-bg)); }
+    .about-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .about-card p + p { margin-top: 9px; }
+    .about-software { display: grid; gap: 9px; }
+    .software-row { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--field-bg); }
+    .software-mark { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 7px; background: var(--soft-bg); color: var(--text); font-size: 12px; font-weight: 800; }
+    .software-copy { min-width: 0; }
+    .software-copy strong { display: block; font-size: 12px; }
+    .software-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .about-questions { grid-column: 1 / -1; padding: 20px; }
+    .about-questions .about-card-head { margin-bottom: 8px; }
+    .about-questions .about-card-intro { margin: 0 0 15px; }
+    .question-image-link { display: block; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--field-bg); }
+    .question-image-link img { display: block; width: 100%; max-height: 560px; object-fit: contain; object-position: center; transition: transform 300ms ease; }
+    .question-image-link:hover img { transform: scale(1.012); }
+    .question-image-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 9px; color: var(--muted); font-size: 10px; }
+    .question-image-hint span:last-child { white-space: nowrap; }
+    .about-footer { margin-top: 14px; }
+    @media (max-width: 680px) {
+      .about-shell { width: min(100% - 24px, 980px); padding-top: 21px; }
+      .about-topbar { margin-bottom: 18px; }
+      .about-grid { grid-template-columns: 1fr; gap: 10px; }
+      .about-card { padding: 16px; }
+      .about-questions { grid-column: auto; }
+      .about-title { font-size: 29px; }
+      .about-lead { font-size: 13px; }
+      .question-image-link img { max-height: 68vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .about-card { animation: none; }
+      .about-back, .question-image-link img { transition: none; }
+    }</style></head><body><main class="page-shell about-shell"><header class="topbar about-topbar"><div class="about-heading-copy"><a class="about-back" href="../" aria-label="Back to homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg> Back to homepage</a><div class="about-heading"><div><p class="about-kicker">About me</p><h1 class="about-title">I'm a programmer that just want to do things.</h1><p class="about-lead">I enjoy building things, experimenting with code, and learning how the pieces fit together. Here's a little snapshot of what I'm working with and what I'd like to explore next.</p></div></div></div><div class="quick-settings"><button class="menu-button" type="button" data-settings-toggle aria-label="Quick options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="settings-popover" data-settings-menu hidden><p class="popover-title">Quick options &amp; accessibility</p><div class="setting-line"><div><strong>Dark mode</strong><small>Use the shared Oorecco theme</small></div><label class="theme-switch" aria-label="Toggle dark mode"><input type="checkbox" data-setting="theme" checked="checked"><span class="switch-track"></span></label></div><div class="setting-line"><div><strong>Larger text</strong><small>Increase interface text size</small></div><input class="setting-check" type="checkbox" data-setting="largeText"></div><div class="setting-line"><div><strong>High contrast</strong><small>Strengthen borders and labels</small></div><input class="setting-check" type="checkbox" data-setting="highContrast"></div><div class="setting-line"><div><strong>Reduce motion</strong><small>Limit interface transitions</small></div><input class="setting-check" type="checkbox" data-setting="reduceMotion"></div><div class="setting-line"><div><strong>Readable type</strong><small>Use a clear, familiar typeface</small></div><input class="setting-check" type="checkbox" data-setting="readableFont"></div><div class="setting-line"><div><strong>Extra text spacing</strong><small>Increase line and letter spacing</small></div><input class="setting-check" type="checkbox" data-setting="extraSpacing"></div><div class="setting-line"><div><strong>Underline links</strong><small>Make links easier to identify</small></div><input class="setting-check" type="checkbox" data-setting="underlineLinks"></div><div class="setting-line"><div><strong>Larger controls</strong><small>Increase buttons and input targets</small></div><input class="setting-check" type="checkbox" data-setting="largeControls"></div><div class="setting-line"><div><strong>Strong focus outline</strong><small>Make keyboard focus more visible</small></div><input class="setting-check" type="checkbox" data-setting="strongFocus"></div><div class="setting-line"><div><strong>Reading-friendly type</strong><small>Use wider, less crowded letterforms</small></div><input class="setting-check" type="checkbox" data-setting="dyslexiaFriendly"></div><div class="setting-line"><div><strong>Reading guide</strong><small>Highlight the line under the pointer</small></div><input class="setting-check" type="checkbox" data-setting="focusReading"></div><div class="setting-line"><div><strong>Larger cursor</strong><small>Increase the pointer size</small></div><input class="setting-check" type="checkbox" data-setting="biggerCursor"></div></div></div></header><section class="about-grid" aria-label="Programming background"><article class="about-card"><div class="about-card-head"><span class="about-card-icon" aria-hidden="true">&lt;/&gt;</span><h2>Languages I can use</h2></div><p class="about-card-intro">Things I've worked with so far.</p><div class="about-tags" aria-label="Programming languages"><span class="about-tag primary">C++</span><span class="about-tag primary">C</span><span class="about-tag primary">C#</span> <span class="about-tag">Python</span><span class="about-tag">Luau</span><span class="about-tag">JavaScript</span> <span class="about-tag">HTML</span><span class="about-tag">Assembly · a bit</span></div></article><article class="about-card"><div class="about-card-head"><span class="about-card-icon" aria-hidden="true">↗</span><h2>Things I want to learn</h2></div><p class="about-card-intro">Topics and languages I'm interested in exploring further.</p><div class="about-tags" aria-label="Learning goals"><span class="about-tag primary">Pre-calculus</span><span class="about-tag primary">Mathematics</span> <span class="about-tag primary">Physics</span><span class="about-tag">Rust</span> <span class="about-tag">More JavaScript</span><span class="about-tag">More C++</span><span class="about-tag">And more…</span></div></article><article class="about-card"><div class="about-card-head"><span class="about-card-icon" aria-hidden="true">⌘</span><h2>Current setup</h2></div><p class="about-card-intro">The tools I currently use to build things.</p><div class="about-software"><div class="software-row"><span class="software-mark" aria-hidden="true">VS</span><div class="software-copy"><strong>Visual Studio Code</strong><small>Main code editor</small></div></div><div class="software-row"><span class="software-mark" aria-hidden="true">VS</span><div class="software-copy"><strong>Visual Studio</strong><small>IDE and development environment</small></div></div></div></article><article class="about-card"><div class="about-card-head"><span class="about-card-icon" aria-hidden="true">◎</span><h2>What I'm about</h2></div><p>I like turning ideas into working projects, experimenting with interfaces, and figuring out how systems work under the hood.</p><p>There's always something new to learn, so this page is just a small snapshot of the journey.</p></article><article class="about-card about-questions"><div class="about-card-head"><span class="about-card-icon" aria-hidden="true">?</span><h2>I got these questions for you ;&gt;</h2></div><p class="about-card-intro">Have a look and answer them whenever you're ready.</p><a class="question-image-link" href="../assets/1d434b9178.png" target="_blank" rel="noopener noreferrer" aria-label="Open the questions image in a new tab"><img src="../assets/1d434b9178.png" alt="A set of questions for visitors" loading="lazy"></a><div class="question-image-hint"><span>The questions are waiting for you.</span><span>Open image ↗</span></div></article></section></main><footer class="about-footer">© <span data-current-year></span> Oorecco</footer></body></html>

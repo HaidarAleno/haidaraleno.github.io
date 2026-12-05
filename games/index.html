@@ -1,1 +1,1423 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My games</title></head><body><h1>My games</h1><a href="rockincremental/">Rock Incremental</a><br><a href="sawitron/">Sawitron</a></body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161616"><meta name="description" content="Browse games made by Oorecco."><title>My games</title><style>:root {
+  color-scheme: dark;
+  --page-bg: #161616;
+  --panel-bg: #202020;
+  --panel-hover: #2b2b2b;
+  --border: #363636;
+  --text: #f3f3f3;
+  --muted: #999;
+  --accent: #28a745;
+  --shadow: #0006;
+  --footer-space: 18px;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+#root { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background: var(--page-bg);
+  color: var(--text);
+  font: 14px Arial, Helvetica, sans-serif;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+body.light-mode {
+  color-scheme: light;
+  --page-bg: #e8e8e8;
+  --panel-bg: #f5f5f5;
+  --panel-hover: #eaeaea;
+  --border: #bcbcbc;
+  --text: #171717;
+  --muted: #686868;
+  --shadow: #0002;
+}
+body.auto-night {
+  color-scheme: dark;
+  --page-bg: #101522;
+  --panel-bg: #192133;
+  --panel-hover: #242f47;
+  --border: #33405a;
+  --text: #edf2ff;
+  --muted: #9daac4;
+  --shadow: #0009;
+}
+body, body *:not(svg):not(path):not(circle):not(ellipse):not(line):not(polyline) {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: 220ms;
+  transition-timing-function: ease;
+}
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid #58a6ff; outline-offset: 3px; }
+
+/* The library owns its own scrolling area; the lower strip remains unlabelled empty space. */
+.page-shell {
+  width: min(100% - 32px, 980px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 34px 0 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 27px; }
+h1 { margin: 0 0 6px; font-size: 27px; letter-spacing: -.7px; }
+.subtitle { margin: 0; color: var(--muted); }
+.quick-settings { position: relative; }
+.menu-button {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--panel-bg); cursor: pointer;
+}
+.menu-button:hover { background: var(--panel-hover); }
+.menu-button svg { width: 19px; height: 19px; transition: transform 220ms ease; }
+.menu-button.is-open svg { transform: rotate(90deg); }
+.settings-popover {
+  position: absolute; z-index: 40; top: 49px; right: 0;
+  width: min(295px, calc(100vw - 32px)); max-height: min(75vh, 560px);
+  overflow: auto; padding: 13px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--panel-bg); box-shadow: 0 12px 32px var(--shadow);
+}
+.popover-title { margin: 0 0 12px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.setting-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border); }
+.setting-line strong { display: block; font-size: 13px; font-weight: 600; }
+.setting-line small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.setting-check { width: 18px; height: 18px; accent-color: var(--accent); }
+.theme-switch { position: relative; display: inline-flex; width: 42px; height: 23px; flex: 0 0 auto; cursor: pointer; }
+.theme-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.switch-track { position: absolute; inset: 0; border: 1px solid #777; border-radius: 20px; background: #555; }
+.switch-track::before { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; content: ""; transition: transform 180ms ease; }
+.theme-switch input:checked + .switch-track::before { transform: translateX(19px); }
+
+.games-section { min-height: 0; display: flex; flex-direction: column; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.section-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.section-heading span { color: var(--muted); font-size: 12px; }
+.discovery { margin-bottom: 14px; padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-bg); }
+.search-row { display: flex; align-items: center; gap: 9px; }
+.search-box { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; padding: 10px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--page-bg); }
+.search-box svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--muted); }
+.search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); }
+.search-box input::placeholder { color: var(--muted); }
+.clear-search { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+.filter-label { margin: 13px 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .55px; text-transform: uppercase; }
+.filter-chips, .preview-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.filter-chip { padding: 6px 9px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel-hover); color: var(--muted); cursor: pointer; font-size: 11px; }
+.filter-chip[data-filter="Incremental"] { border-color: #594b91; background: #3d326c; color: #d8ccff; }
+.filter-chip[data-filter="Idle"] { border-color: #397653; background: #28543e; color: #b8f1ce; }
+.filter-chip[data-filter="Resource management"] { border-color: #8a602b; background: #68451f; color: #ffdaa1; }
+.filter-chip[data-filter="RPG"] { border-color: #91465f; background: #713348; color: #ffd0df; }
+.filter-chip[data-filter="Fantasy"] { border-color: #376e98; background: #284f70; color: #c5e7ff; }
+.filter-chip[data-filter="Browser"] { border-color: #686868; background: #4f4f4f; color: #eee; }
+.filter-chip[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 0 0 1px currentColor, inset 0 0 0 1px #ffffff22; }
+/* An explicit disabled-all state is available by switching every chip off. */
+.filter-chip.is-disabled { opacity: .52; }
+.game-list {
+  display: grid; gap: 12px; max-height: min(34vh, 340px); min-height: 106px;
+  overflow-y: auto; overflow-x: hidden; padding: 5px 8px 12px 2px;
+  scrollbar-gutter: stable;
+}
+.game-row {
+  display: grid; grid-template-columns: 126px minmax(0, 1fr) auto;
+  align-items: center; gap: 15px; min-height: 100px; padding: 11px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--panel-bg);
+}
+.thumb-wrap { width: 126px; height: 74px; border-radius: 7px; cursor: pointer; }
+.game-thumb { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
+.game-copy { min-width: 0; }
+.game-copy h3 { margin: 0 0 5px; font-size: 15px; }
+.game-copy p { margin: 0 0 9px; color: var(--muted); font-size: 12px; }
+.tag { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.2; }
+.tag-incremental { background: #3d326c; color: #d8ccff; }
+.tag-idle { background: #28543e; color: #b8f1ce; }
+.tag-management { background: #68451f; color: #ffdaa1; }
+.tag-rpg { background: #713348; color: #ffd0df; }
+.tag-fantasy { background: #284f70; color: #c5e7ff; }
+.tag-browser { background: #4f4f4f; color: #eee; }
+.play-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 100px; min-height: 46px; padding: 11px 18px; border: 0;
+  border-radius: 7px; background: #28a745; color: #fff; cursor: pointer;
+  font-size: 15px; font-weight: 700; box-shadow: 0 3px 0 #176b2b;
+}
+.play-button:hover { background: #218838; transform: translateY(-2px); box-shadow: 0 4px 0 #176b2b; }
+.play-button:active { transform: translateY(1px); box-shadow: 0 1px 0 #176b2b; }
+.play-button svg { width: 16px; height: 16px; }
+.empty-state { padding: 26px 14px; border: 1px dashed var(--border); border-radius: 9px; color: var(--muted); text-align: center; }
+.empty-state[hidden] { display: none; }
+
+/* Floating previews are React portals attached to document.body, not children of clipped game rows. */
+.game-preview-portal {
+  position: fixed; z-index: 5000; width: min(390px, 72vw); overflow: hidden;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--panel-bg);
+  box-shadow: 0 14px 36px #0009; pointer-events: auto;
+  animation: preview-in 140ms ease both;
+}
+.game-preview-portal img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.preview-details { padding: 10px 12px 12px; }
+.preview-title { margin: 0 0 7px; font-size: 14px; font-weight: 700; }
+.preview-description { margin: 0 0 9px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+@keyframes preview-in { from { opacity: 0; transform: translateY(5px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* The companion's roaming zone is deliberately blank; it contains no explanatory label or caption. */
+.cat-habitat { min-height: clamp(150px, 23vh, 220px); flex: 1 0 150px; margin-top: auto; position: relative; }
+footer { width: min(100% - 32px, 980px); margin: auto auto 0; padding: var(--footer-space) 0 max(18px, env(safe-area-inset-bottom)); color: var(--muted); font-size: 11px; text-align: center; }
+
+/* Bob, his menu, the bowls and the rope are independent viewport-level siblings. */
+.bob-world { pointer-events: none; }
+.bob-world.is-leaving .bowl-station,
+.bob-world.is-leaving .status-card,
+.bob-world.is-leaving .night-indicator,
+.bob-world.is-leaving .cat-speech { opacity: 0; }
+.bob-world.is-leaving .cat-stage { pointer-events: none; }
+.cat-stage {
+  position: fixed; z-index: 1100; top: 0; left: 0; width: 136px; height: 122px;
+  pointer-events: auto; touch-action: manipulation; user-select: none;
+}
+.cat-hitbox { display: block; width: 136px; height: 122px; padding: 0; border: 0; background: transparent; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cpath fill='%23f4c6ce' stroke='%235b454a' stroke-width='1.4' d='M17 18c-7-1-11 3-10 8 1 5 19 5 20 0 1-5-3-9-10-9zM7 12c-3-1-4-5-2-7s5 0 6 4M14 9c-2-3-1-7 2-7s4 4 3 7M22 11c0-4 3-6 5-4s1 6-2 7'/%3E%3C/svg%3E") 16 16, pointer; }
+.cat-hitbox.is-petting { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='%23ff9fbd' stroke='%236b3d50' stroke-width='1.5' d='M18 19c-8-1-13 4-11 10 2 6 20 6 22 0 2-6-3-11-11-10zM7 13c-3-1-4-5-2-7s6 0 7 5M15 10c-2-4 0-8 3-8s5 4 4 8M24 12c0-5 4-7 6-4s0 7-3 8'/%3E%3C/svg%3E") 17 17, pointer; }
+.cat-figure { width: 136px; height: 122px; overflow: visible; transform-origin: 68px 100px; }
+.cat-figure.is-entering { animation: cat-enter 850ms cubic-bezier(.18,.75,.25,1) both; }
+.cat-figure.is-hiding { animation: cat-hide 780ms cubic-bezier(.5,0,.9,.3) both; }
+.cat-tail { transform-origin: 97px 84px; animation: tail-swish 4s ease-in-out infinite; }
+.cat-head { transform-origin: 67px 62px; animation: head-idle 7s ease-in-out infinite; }
+.cat-eye { transform-origin: center; animation: blink 5s infinite; }
+.cat-paw { transform-origin: center; }
+.cat-figure.is-walking .cat-body { animation: body-walk .42s ease-in-out infinite; }
+.cat-figure.is-walking .cat-paw-front-left { animation: paw-walk .42s ease-in-out infinite; }
+.cat-figure.is-walking .cat-paw-front-right { animation: paw-walk .42s ease-in-out -.21s infinite; }
+.cat-figure.is-running .cat-body { animation: body-run .22s ease-in-out infinite; }
+.cat-figure.is-running .cat-paw-front-left { animation: paw-walk .22s ease-in-out infinite; }
+.cat-figure.is-running .cat-paw-front-right { animation: paw-walk .22s ease-in-out -.11s infinite; }
+.cat-figure.is-pouncing .cat-body { animation: cat-pounce .64s cubic-bezier(.2,.8,.2,1) both; }
+.cat-figure.is-pouncing .cat-paw-front-left { animation: paw-swipe .64s ease-in-out both; }
+.cat-figure.is-brushing .cat-paw-front-left { animation: groom-paw .38s ease-in-out 6; }
+.cat-figure.is-brushing .cat-head { animation: groom-head .5s ease-in-out 5; }
+.cat-figure.is-sleeping .cat-body { animation: cat-sleep 3.8s ease-in-out infinite; }
+.cat-figure.is-sleeping .cat-eye { animation: none; transform: scaleY(.12); }
+.cat-figure.is-petting .cat-head { animation: pet-bob .5s ease-in-out 2; }
+.cat-figure.is-eating .cat-head, .cat-figure.is-drinking .cat-head { animation: bowl-nuzzle .48s ease-in-out 4; }
+.cat-figure.is-dancing .cat-body { animation: cat-dance .38s ease-in-out 6; }
+.cat-figure.is-dancing .cat-paw { animation: paw-dance .38s ease-in-out 6; }
+.cat-sleep-z { position: absolute; top: 3px; right: 14px; color: #9bbcec; font-size: 17px; opacity: 0; pointer-events: none; }
+.cat-figure.is-sleeping .cat-sleep-z { animation: sleep-z 2.5s ease-in-out infinite; }
+.cat-heart { position: absolute; top: 7px; left: 70px; color: #f3a8c0; font-size: 20px; opacity: 0; pointer-events: none; }
+.cat-figure.is-petting .cat-heart { animation: heart-float .9s ease-out both; }
+
+/* Changed: visible ceramic bowl objects are the only refill controls; no extra labelled food/water buttons are rendered. */
+.bowl-station {
+  position: fixed; z-index: 1090; left: 8px; bottom: 12px;
+  display: flex; align-items: end; gap: 8px; pointer-events: auto;
+  transition: opacity 350ms ease, transform 350ms ease;
+}
+.bowl-button {
+  width: 116px; height: 82px; display: grid; place-items: center; padding: 0;
+  border: 0; background: transparent; cursor: pointer; position: relative;
+  filter: drop-shadow(0 8px 8px #0007); transform-origin: bottom center;
+}
+.bowl-button:hover { transform: translateY(-5px) scale(1.035); }
+.bowl-button:active { transform: translateY(1px) scale(.98); }
+.bowl-button svg { width: 116px; height: 82px; overflow: visible; }
+.bowl-button:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; border-radius: 18px; }
+.bob-world.is-leaving .bowl-station { opacity: 0; transform: translateY(22px) scale(.86); pointer-events: none; }
+
+/* Radial menu is centered on Bob's current position and all action targets remain circular. */
+.radial-menu {
+  position: fixed; z-index: 1250; width: 206px; height: 206px;
+  pointer-events: none; filter: drop-shadow(0 9px 20px #0007);
+  animation: radial-open 190ms cubic-bezier(.2,.9,.25,1.2) both;
+}
+.radial-menu::before {
+  content: ""; position: absolute; inset: 17px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--panel-bg), transparent 7%) 0 32px, color-mix(in srgb, var(--panel-bg), transparent 14%) 33px 100%);
+  border: 1px solid color-mix(in srgb, var(--border), transparent 12%);
+}
+.radial-button, .radial-close {
+  position: absolute; z-index: 1; width: 50px; height: 50px; display: grid; place-items: center;
+  padding: 0; border: 1px solid color-mix(in srgb, var(--border), #fff 12%);
+  border-radius: 50%; background: var(--panel-bg); color: var(--text);
+  box-shadow: 0 5px 16px #0007, inset 0 1px #ffffff18;
+  cursor: pointer; pointer-events: auto; font-size: 21px;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.radial-button:hover, .radial-close:hover { transform: scale(1.12); background: var(--panel-hover); box-shadow: 0 8px 20px #0009; }
+.radial-button:active { transform: scale(.94); }
+.radial-close { left: 78px; top: 78px; width: 50px; height: 50px; font-size: 25px; background: var(--panel-hover); }
+.radial-button[data-position="0"] { left: 78px; top: 0; }
+.radial-button[data-position="1"] { left: 146px; top: 40px; }
+.radial-button[data-position="2"] { left: 146px; top: 116px; }
+.radial-button[data-position="3"] { left: 78px; top: 156px; }
+.radial-button[data-position="4"] { left: 10px; top: 116px; }
+.radial-button[data-position="5"] { left: 10px; top: 40px; }
+.radial-button[data-position="6"] { left: 156px; top: 78px; }
+@keyframes radial-open { from { opacity: 0; transform: scale(.55) rotate(-20deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+
+.status-card {
+  position: fixed; z-index: 1350; width: 232px; padding: 13px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg);
+  color: var(--text); pointer-events: auto; box-shadow: 0 16px 42px #0009, 0 3px 12px #0005;
+  font-family: Inter, ui-sans-serif, system-ui, Segoe UI, sans-serif;
+  animation: status-in 140ms ease both;
+}
+.status-name { display: block; margin-bottom: 8px; overflow: hidden; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+/* Oorecco is gold only; there is deliberately no glow, shine plate, or decorative name frame. */
+.status-name.is-oorecco { color: #d4a83e; text-shadow: none; background: none; }
+.status-stat-line { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 5px; color: var(--muted); font-size: 10px; }
+.love-bar { height: 9px; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--page-bg); }
+.love-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffb52e, #ffdf70); transition: width 350ms ease; }
+.status-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+@keyframes status-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* Changed: this multi-segment string uses a viewport-sized SVG viewBox, keeping every point aligned with actual screen pixels. */
+.toy-rope-layer { position: fixed; inset: 0; z-index: 1150; display: block; width: 100vw; height: 100vh; overflow: visible; pointer-events: none; }
+.toy-rope-shadow { fill: none; stroke: #493a2e; stroke-width: 5.2; stroke-linecap: round; stroke-linejoin: round; opacity: .48; }
+.toy-rope { fill: none; stroke: #bda77e; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.toy-rope-highlight { fill: none; stroke: #fff2d4; stroke-width: .85; stroke-linecap: round; opacity: .78; }
+.rope-anchor-knot { fill: #d3c19f; stroke: #5b4734; stroke-width: 1.8; }
+.rope-toy { position: fixed; z-index: 1160; width: 36px; height: 36px; margin: -18px 0 0 -18px; pointer-events: none; filter: drop-shadow(0 4px 4px #0009); transform-origin: 50% 50%; }
+.rope-toy svg { width: 100%; height: 100%; overflow: visible; }
+.rope-toy.is-hit { animation: toy-hit .42s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes toy-hit { 0% { scale: 1; } 28% { scale: 1.34; } 62% { scale: .8; } 100% { scale: 1; } }
+.pounce-burst { position: absolute; z-index: 2; top: 22px; right: 17px; color: #ffd36b; font-size: 26px; line-height: 1; pointer-events: none; text-shadow: 0 2px 9px #ffb52e99; animation: pounce-burst .58s ease-out both; }
+@keyframes pounce-burst { 0% { opacity: 0; transform: scale(.25) rotate(-40deg); } 35% { opacity: 1; transform: scale(1.25) rotate(18deg); } 100% { opacity: 0; transform: translate(9px,-14px) scale(.7) rotate(45deg); } }
+
+.night-indicator {
+  position: fixed; z-index: 1400; top: 14px; right: 18px;
+  display: flex; align-items: center; gap: 7px; padding: 7px 11px;
+  border: 1px solid #53627f; border-radius: 99px; background: #202b43ef;
+  color: #e9efff; box-shadow: 0 5px 20px #0006; font: 600 11px system-ui;
+}
+.name-dialog-backdrop { position: fixed; z-index: 3000; inset: 0; display: grid; place-items: center; padding: 16px; background: #0009; pointer-events: auto; }
+.name-dialog { width: min(340px, 100%); padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); box-shadow: 0 18px 48px #0008; }
+.name-dialog h3 { margin: 0 0 12px; font-size: 16px; }
+.name-dialog input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--page-bg); color: var(--text); }
+.name-dialog small { display: block; margin-top: 9px; color: var(--muted); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+.dialog-actions button { padding: 8px 11px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-hover); cursor: pointer; }
+.dialog-actions .save-name { border-color: #249b42; background: #28a745; color: white; }
+.dialog-actions button:disabled { opacity: .4; cursor: not-allowed; }
+.cat-speech {
+  position: fixed; z-index: 1380; max-width: 190px; padding: 8px 11px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg);
+  color: var(--text); box-shadow: 0 8px 22px #0007; font-size: 12px; pointer-events: none;
+  animation: speech-in 160ms ease both;
+}
+@keyframes speech-in { from { opacity: 0; transform: translateY(5px) scale(.96); } to { opacity: 1; transform: none; } }
+.toast {
+  position: fixed; z-index: 3100; left: 50%; bottom: 24px; padding: 9px 13px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg);
+  color: var(--text); box-shadow: 0 8px 25px #0006; opacity: 0;
+  transform: translate(-50%, 12px); pointer-events: none; transition: opacity 180ms ease, transform 180ms ease;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.launch-screen { position: fixed; z-index: 6000; inset: 0; display: grid; place-items: center; background: var(--page-bg); opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 200ms; }
+.launch-screen.is-visible { opacity: 1; visibility: visible; }
+.launch-content { display: grid; justify-items: center; gap: 13px; font-weight: 700; }
+.launch-spinner { width: 38px; height: 38px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 750ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+body.large-text { font-size: 17px; }
+body.large-text .game-copy p, body.large-text .preview-description { font-size: 14px; }
+body.large-text .game-copy h3 { font-size: 18px; }
+body.high-contrast { --border: currentColor; --muted: var(--text); }
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+
+@keyframes tail-swish { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(17deg); } }
+@keyframes head-idle { 0%,42%,100% { transform: rotate(0); } 48%,57% { transform: rotate(4deg); } }
+@keyframes blink { 0%,43%,47%,100% { transform: scaleY(1); } 45% { transform: scaleY(.08); } }
+@keyframes body-walk { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-2deg); } }
+@keyframes body-run { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(-4deg); } }
+@keyframes paw-walk { 0%,100% { transform: rotate(12deg) translateY(-1px); } 50% { transform: rotate(-13deg) translateY(2px); } }
+@keyframes cat-pounce { 0% { transform: translateY(0) rotate(0) scale(1); } 28% { transform: translateY(-24px) rotate(-7deg) scale(1.04,.96); } 52% { transform: translate(13px,-4px) rotate(7deg) scale(1.06,.92); } 75% { transform: translateY(2px) rotate(-2deg) scale(.95,1.05); } 100% { transform: none; } }
+@keyframes paw-swipe { 0%,100% { transform: rotate(0); } 35%,65% { transform: rotate(-68deg) translateY(-7px); } }
+@keyframes groom-paw { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-62deg) translateY(-6px); } }
+@keyframes groom-head { 0%,100% { transform: rotate(0); } 50% { transform: rotate(9deg) translateY(3px); } }
+@keyframes cat-sleep { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(2px) scale(1.02,.98); } }
+@keyframes pet-bob { 0%,100% { transform: rotate(0); } 35% { transform: rotate(-9deg) translateY(2px); } }
+@keyframes bowl-nuzzle { 0%,100% { transform: rotate(0); } 50% { transform: translateY(5px) rotate(6deg); } }
+@keyframes cat-dance { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg) translateY(-4px); } 75% { transform: rotate(12deg) translateY(-4px); } }
+@keyframes paw-dance { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-70deg) translateY(-7px); } }
+@keyframes cat-enter { 0% { opacity: 0; transform: translateY(135px) scale(.55) rotate(12deg); } 58% { opacity: 1; transform: translateY(-13px) scale(1.05) rotate(-4deg); } 80% { transform: translateY(5px) scale(.98); } 100% { opacity: 1; transform: none; } }
+@keyframes cat-hide { 0% { opacity: 1; transform: none; } 34% { opacity: 1; transform: translateY(-30px) scale(.94) rotate(-8deg); } 100% { opacity: 0; transform: translateY(170px) scale(.45) rotate(16deg); } }
+@keyframes sleep-z { 0% { opacity: 0; transform: translate(0,8px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(10px,-18px) scale(1.1); } }
+@keyframes heart-float { 0% { opacity: 0; transform: translateY(10px) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(9px,-35px) scale(1.3); } }
+
+@media (max-width: 580px) {
+  .page-shell { padding-top: 24px; }
+  .game-list { max-height: 36vh; }
+  .game-row { grid-template-columns: 88px minmax(0,1fr) auto; gap: 10px; padding: 8px; }
+  .thumb-wrap { width: 88px; height: 58px; }
+  .play-button { min-width: 48px; min-height: 42px; padding: 9px 11px; font-size: 14px; }
+  .play-label { display: none; }
+  .bowl-station { left: 3px; bottom: 5px; gap: 1px; transform: scale(.78); transform-origin: bottom left; }
+  .status-card { width: 190px; }
+  .radial-menu { transform: scale(.92); transform-origin: top left; }
+  .night-indicator { top: 8px; right: 8px; }
+  .cat-habitat { min-height: 130px; flex-basis: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* Changed: the cat settles into a soft idle breath and visibly gathers itself before a toy pounce. */
+.cat-body { animation: body-breathe 4.2s ease-in-out infinite; }
+.cat-figure.is-chasing .cat-body { animation: body-run .38s ease-in-out infinite; }
+.cat-figure.is-entering { animation: cat-enter 850ms cubic-bezier(.18,.75,.25,1) both; }
+.cat-figure.is-hiding { animation: cat-hide 780ms cubic-bezier(.5,0,.9,.3) both; }
+@keyframes body-breathe { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.01,.99); } }</style><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script></head><body><div id="root"></div><script>const rockThumb = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzYwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMjgzMzRkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTAxNTFmIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InJvY2siIHgyPSIuOCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNkNmQ5ZGYiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzc4ODI5MyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM4NDM1NCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjM2MCIgcng9IjIyIiBmaWxsPSJ1cmwoI2JnKSIvPjxjaXJjbGUgY3g9IjQ2NSIgY3k9Ijc4IiByPSIxMDQiIGZpbGw9IiM4Y2E0YzkiIG9wYWNpdHk9Ii4xMCIvPjxwYXRoIGQ9Ik0wIDI4OCBRMTMwIDI0NSAyNzAgMjg2IFQ2MDAgMjY1IFYzNjAgSDBaIiBmaWxsPSIjMjAyYTNiIi8+CjxwYXRoIGQ9Ik0xMjMgMjc4IDE1NyAyMDcgMjI0IDE4MiAyODggMjA1IDMyMiAyNzdaIiBmaWxsPSJ1cmwoI3JvY2spIiBzdHJva2U9IiNkOWUwZWQiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Im0xNTcgMjA3IDU4IDI3IDczLTI5LTY0LTIzWiIgZmlsbD0iI2VlZjBmNCIgb3BhY2l0eT0iLjQiLz48cGF0aCBkPSJtMjE1IDIzNCA0IDQ0IDEwMy0xLTM0LTcyWiIgZmlsbD0iIzU5NjU3NyIgb3BhY2l0eT0iLjU1Ii8+PHBhdGggZD0ibTgwIDI5NiAyMC00NSA0My0xMiAzNyAyMCA3IDM4WiIgZmlsbD0iIzY4NzQ4OCIvPjxwYXRoIGQ9Im0zMTUgMzAwIDIyLTU1IDU1LTIxIDU0IDI4IDkgNDhaIiBmaWxsPSIjODk5NGE2Ii8+CjxwYXRoIGQ9Ik0zOTUgODIgNDQ4IDEzOCA0MjMgMTU0IDM3MCA5OFoiIGZpbGw9IiNkMGE3NmMiLz48cGF0aCBkPSJtNDMyIDEyNyA0MS00OCAyMCAxNy00MiA0OFoiIGZpbGw9IiNlMGMyOTEiLz48Y2lyY2xlIGN4PSI0NDgiIGN5PSIxNDAiIHI9IjEwIiBmaWxsPSIjZjVkZWI1Ii8+Cjx0ZXh0IHg9IjM0IiB5PSI1NSIgZmlsbD0iI2U4ZWRmNyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSI0Ij5PT1JFQ0NPPC90ZXh0Pjx0ZXh0IHg9IjM0IiB5PSIzMTgiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjM1IiBmb250LXdlaWdodD0iODAwIj5ST0NLIElOQ1JFTUVOVEFMPC90ZXh0Pgo8L3N2Zz4K';
+const rockPreview = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDY3NSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzI2MzQ0ZiIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMxNTFkMmMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZDExMTkiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icm9jayIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2UwZTRlYiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjODk5NGE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDY1MjY3Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjY3NSIgZmlsbD0idXJsKCNiZykiLz48Y2lyY2xlIGN4PSI5NzAiIGN5PSIxMjAiIHI9IjI0MCIgZmlsbD0iIzllYjZkZiIgb3BhY2l0eT0iLjA4Ii8+PHBhdGggZD0iTTAgNTMwIFEzMDAgNDIwIDYwMCA1MTAgVDEyMDAgNDc1IFY2NzUgSDBaIiBmaWxsPSIjMjAyYjNlIi8+CjxnIHN0cm9rZT0iI2Q2ZGVlYyIgc3Ryb2tlLW9wYWNpdHk9Ii4zIiBzdHJva2Utd2lkdGg9IjgiPjxwYXRoIGQ9Ik0xOTAgNTMwIDI2NSAzNDUgNDA1IDI5MCA1NDAgMzU3IDU5MiA1MzBaIiBmaWxsPSJ1cmwoI3JvY2spIi8+PHBhdGggZD0ibTI2NSAzNDUgMTQwIDU1IDEzNS00My0xMzYtNjdaIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjUiLz48cGF0aCBkPSJtNDA1IDQwMCA4IDEzMGgxNzlsLTUyLTE3M1oiIGZpbGw9IiM1MzYwNzgiIG9wYWNpdHk9Ii41Ii8+PHBhdGggZD0iTTUzNSA1MzggNjAwIDM5MCA3MzYgMzQwIDg1NCA0MTIgODc0IDUzOFoiIGZpbGw9IiM3Nzg0OWIiLz48cGF0aCBkPSJtNjAwIDM5MCAxMzAgNDggMTI0LTI2LTExOC03MloiIGZpbGw9IiNlN2VhZjAiIG9wYWNpdHk9Ii4yNSIvPjwvZz4KPGcgb3BhY2l0eT0iLjkiPjxwYXRoIGQ9Im04MjUgMjEwIDEwOCAxMTAtMjYgMjgtMTA5LTExMVoiIGZpbGw9IiNkNmFmNzYiLz48cGF0aCBkPSJtOTA1IDMwNSA3Ni05NCAzNCAyNy03OCA5M1oiIGZpbGw9IiNmMGQ0YTMiLz48Y2lyY2xlIGN4PSI5MjgiIGN5PSIzMjYiIHI9IjE5IiBmaWxsPSIjZmZmMGNhIi8+PC9nPgo8dGV4dCB4PSI2MiIgeT0iOTIiIGZpbGw9IiNkNWRmZWYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iOCI+T09SRUNDTzwvdGV4dD48dGV4dCB4PSI2MiIgeT0iNjEwIiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NiIgZm9udC13ZWlnaHQ9IjgwMCI+Uk9DSyBJTkNSRU1FTlRBTDwvdGV4dD48dGV4dCB4PSI2NiIgeT0iNjUxIiBmaWxsPSIjYmFjNWQ4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMSI+TWluZSDCtyBjb2xsZWN0IMK3IHVwZ3JhZGU8L3RleHQ+Cjwvc3ZnPgo=';
+const sawitronThumb = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzYwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMTczOTJlIi8+PHN0b3Agb2Zmc2V0PSIuNjUiIHN0b3AtY29sb3I9IiMxMDI1MWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYTE3MTMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ibGVhZiIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2IyZGY3OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzMzN2U0OCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjM2MCIgcng9IjIyIiBmaWxsPSJ1cmwoI2JnKSIvPjxjaXJjbGUgY3g9IjQ3MCIgY3k9Ijk1IiByPSIxMjAiIGZpbGw9IiNkNWVmYTAiIG9wYWNpdHk9Ii4wOSIvPjxwYXRoIGQ9Ik0wIDI5MiBRMTQwIDI1MCAyNzUgMjkxIFQ2MDAgMjcwIFYzNjAgSDBaIiBmaWxsPSIjMTczYzJhIi8+CjxwYXRoIGQ9Ik0yODcgMjg0IFEzMDAgMTkwIDMxMyAxMDgiIHN0cm9rZT0iIzk4NmQzZSIgc3Ryb2tlLXdpZHRoPSIxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGcgZmlsbD0idXJsKCNsZWFmKSIgc3Ryb2tlPSIjMjU1ZjM5IiBzdHJva2Utd2lkdGg9IjMiPjxwYXRoIGQ9Ik0zMTEgMTE1IFEyMDQgMTMgOTYgODMgUTIwNCA2OSAyOTIgMTM5WiIvPjxwYXRoIGQ9Ik0zMTEgMTE1IFEyOTAgMCAzOTMgMjUgUTM2MyA2OCAzMzAgMTQwWiIvPjxwYXRoIGQ9Ik0zMTEgMTE1IFE0MDUgMzIgNTEyIDk5IFE0MDkgODIgMzMwIDE0M1oiLz48cGF0aCBkPSJNMzExIDExNSBRMTgzIDEwMCAxNzQgMjAxIFEyMzcgMTU2IDMyMiAxNDhaIi8+PHBhdGggZD0iTTMxMSAxMTUgUTQzOCAxMjUgNDUzIDIyMSBRMzgwIDE2NiAzMjAgMTUxWiIvPjwvZz4KPGcgZmlsbD0iI2U4YzI2YiI+PGNpcmNsZSBjeD0iMjg2IiBjeT0iMTgzIiByPSI5Ii8+PGNpcmNsZSBjeD0iMzA1IiBjeT0iMTkzIiByPSI5Ii8+PGNpcmNsZSBjeD0iMzI0IiBjeT0iMTgxIiByPSI5Ii8+PGNpcmNsZSBjeD0iMzAxIiBjeT0iMjA5IiByPSI5Ii8+PC9nPgo8dGV4dCB4PSIzNCIgeT0iNTUiIGZpbGw9IiNkN2YxZDQiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iNCI+T09SRUNDTzwvdGV4dD48dGV4dCB4PSIzNCIgeT0iMzE4IiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzOSIgZm9udC13ZWlnaHQ9IjgwMCI+U0FXSVRST048L3RleHQ+Cjwvc3ZnPgo=';
+const sawitronPreview = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDY3NSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzE5NDczNSIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMxMDJhMjEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwOTE3MTEiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ibGVhZiIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2M0ZTg4YiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM2ODA0YiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2NzUiIGZpbGw9InVybCgjYmcpIi8+PGNpcmNsZSBjeD0iOTQwIiBjeT0iMTUwIiByPSIyNjAiIGZpbGw9IiNkN2VmYWMiIG9wYWNpdHk9Ii4wNyIvPjxwYXRoIGQ9Ik0wIDUzMCBRMjgwIDQ0MCA2MDAgNTE1IFQxMjAwIDQ4NSBWNjc1IEgwWiIgZmlsbD0iIzE3M2QyYSIvPgo8cGF0aCBkPSJNNTgwIDUyMCBRNjAyIDMyMCA2MjYgMTYwIiBzdHJva2U9IiM5MjY2M2MiIHN0cm9rZS13aWR0aD0iMzEiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIGZpbGw9InVybCgjbGVhZikiIHN0cm9rZT0iIzI0NWQzOSIgc3Ryb2tlLXdpZHRoPSI3Ij48cGF0aCBkPSJNNjI1IDE3MCBRMzkwIC0xMiAxNjAgMTI2IFE0MDAgOTUgNjAzIDIyNFoiLz48cGF0aCBkPSJNNjI1IDE3MCBRNTQ4IC00OCA3NzAgMjggUTcxNyAxMTIgNjU1IDIyNloiLz48cGF0aCBkPSJNNjI1IDE3MCBRODMwIC0yIDEwNDAgMTQyIFE4MjYgMTEwIDY2MCAyMzZaIi8+PHBhdGggZD0iTTYyNSAxNzAgUTM2MCAxMjAgMzI1IDMzMiBRNDYxIDIyNSA2MzcgMjM1WiIvPjxwYXRoIGQ9Ik02MjUgMTcwIFE4NzggMTk1IDkwNiAzNzcgUTc1MSAyNjQgNjUwIDI0MloiLz48L2c+CjxnIGZpbGw9IiNlOWJkNjIiIHN0cm9rZT0iIzk5NjgyZSIgc3Ryb2tlLXdpZHRoPSI1Ij48Y2lyY2xlIGN4PSI1NzIiIGN5PSIyOTAiIHI9IjIyIi8+PGNpcmNsZSBjeD0iNjE1IiBjeT0iMzEyIiByPSIyMiIvPjxjaXJjbGUgY3g9IjY1OCIgY3k9IjI4OSIgcj0iMjIiLz48Y2lyY2xlIGN4PSI2MDIiIGN5PSIzNDkiIHI9IjIyIi8+PGNpcmNsZSBjeD0iNjUwIiBjeT0iMzQ0IiByPSIyMiIvPjwvZz4KPHRleHQgeD0iNjQiIHk9IjkyIiBmaWxsPSIjZDdmMWQ0IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjgiPk9PUkVDQ088L3RleHQ+PHRleHQgeD0iNjQiIHk9IjYwOCIgZmlsbD0iI2ZmZiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNzgiIGZvbnQtd2VpZ2h0PSI4MDAiPlNBV0lUUk9OPC90ZXh0Pjx0ZXh0IHg9IjY4IiB5PSI2NTEiIGZpbGw9IiNiOWQ4YmQiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjIzIj5BbiBpbmNyZW1lbnRhbCBSUEc8L3RleHQ+Cjwvc3ZnPgo=';
+
+// Changed: expose the hooks and portal/root APIs that were originally imported by Vite.
+// The standalone CDN build uses React and ReactDOM globals instead of ES-module imports.
+const { useCallback, useEffect, useMemo, useRef, useState } = React;
+const { createPortal, createRoot } = ReactDOM;
+const html = htm.bind(React.createElement);
+const SAVE_KEY = "oorecco-games-save-v1";
+const LOVE_COOLDOWN = 30 * 60 * 1000;
+const RENAME_COOLDOWN = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PET_NAMES = ["Bob", "Milo", "Luna", "Oliver", "Bella", "Leo", "Nala", "Charlie", "Mochi", "Coco"];
+const FILTERS = ["Incremental", "Idle", "Resource management", "RPG", "Fantasy", "Browser"];
+
+const GAMES = [
+  {
+    id: "rock-incremental",
+    name: "Rock Incremental",
+    summary: "Build up your resources, one rock at a time.",
+    description: "Mine, collect, and upgrade your way from a tiny rock pile to an ever-growing resource empire.",
+    href: "rockincremental/",
+    thumb: rockThumb,
+    preview: rockPreview,
+    tags: ["Incremental", "Idle", "Resource management", "Browser"],
+    search: "rock incremental idle mining resources upgrades browser",
+  },
+  {
+    id: "sawitron",
+    name: "Sawitron",
+    summary: "A palm-themed incremental RPG.",
+    description: "A palm-themed incremental RPG where you grow stronger, earn Sawit Decimal, and progress through enemies and upgrades.",
+    href: "sawitron/",
+    thumb: sawitronThumb,
+    preview: sawitronPreview,
+    tags: ["Incremental", "RPG", "Fantasy", "Browser"],
+    search: "sawitron palm oil incremental rpg fantasy progression enemies upgrades browser",
+  },
+];
+
+// Changed: one versioned JSON object now owns all page settings and pet state; game definitions remain code-only.
+function loadSave() {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}") || {}; } catch { stored = {}; }
+  const oldTheme = localStorage.getItem("oorecco-theme") || "dark";
+  const cat = stored.cat || {};
+  return {
+    version: 2,
+    settings: {
+      theme: stored.settings?.theme || oldTheme,
+      largeText: Boolean(stored.settings?.largeText),
+      highContrast: Boolean(stored.settings?.highContrast),
+      reduceMotion: Boolean(stored.settings?.reduceMotion),
+      sounds: stored.settings?.sounds !== false,
+      gameSearch: stored.settings?.gameSearch || "",
+      selectedTags: Array.isArray(stored.settings?.selectedTags) ? stored.settings.selectedTags : [],
+      allGamesEnabled: stored.settings?.allGamesEnabled !== false,
+    },
+    cat: {
+      ...cat,
+      name: cat.name || PET_NAMES[Math.floor(Math.random() * PET_NAMES.length)],
+      love: Math.max(0, Number(cat.love) || 0),
+      lastLoveAt: Math.max(0, Number(cat.lastLoveAt) || 0),
+      lastRenameAt: Math.max(0, Number(cat.lastRenameAt) || 0),
+      hasRenamed: Boolean(cat.hasRenamed),
+      streak: Math.max(0, Number(cat.streak) || 0),
+      streakDay: cat.streakDay || "",
+      foodLevel: Number.isFinite(Number(cat.foodLevel)) ? Math.max(0, Math.min(100, Number(cat.foodLevel))) : 100,
+      waterLevel: Number.isFinite(Number(cat.waterLevel)) ? Math.max(0, Math.min(100, Number(cat.waterLevel))) : 100,
+      secretActionUnlocked: Boolean(cat.secretActionUnlocked),
+      sleepOverride: Boolean(cat.sleepOverride),
+      sleepSchedule: cat.sleepSchedule || null,
+    },
+  };
+}
+
+function localDayKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function formatTime(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+}
+function randomSleepWindow(now = new Date()) {
+  // Changed: bedtime is randomized across 21:30–23:00 and wake-up across 05:00–06:00.
+  const bed = new Date(now);
+  if (now.getHours() < 6) bed.setDate(bed.getDate() - 1);
+  bed.setHours(21, 30, 0, 0);
+  bed.setTime(bed.getTime() + Math.floor(Math.random() * 90 * 60 * 1000));
+  const wake = new Date(bed);
+  wake.setDate(wake.getDate() + 1);
+  wake.setHours(5, 0, 0, 0);
+  wake.setTime(wake.getTime() + Math.floor(Math.random() * 60 * 60 * 1000));
+  if (now.getTime() >= wake.getTime()) return randomSleepWindow(new Date(wake.getTime() + 60 * 60 * 1000));
+  return { bedAt: bed.getTime(), wakeAt: wake.getTime() };
+}
+
+function Tag({ value }) {
+  const classes = {
+    "Incremental": "tag-incremental", "Idle": "tag-idle", "Resource management": "tag-management",
+    "RPG": "tag-rpg", "Fantasy": "tag-fantasy", "Browser": "tag-browser",
+  };
+  return html`<span className=${`tag ${classes[value] || "tag-browser"}`}>${value}</span>`;
+}
+
+function GameCard({ game, onLaunch }) {
+  const [preview, setPreview] = useState(null);
+  const closeTimer = useRef(null);
+  const previewRef = useRef(null);
+
+  // Changed: each game preview is rendered through its own body portal, completely outside the scroll-list stacking context.
+  const placePreview = useCallback((node) => {
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    const width = Math.min(390, window.innerWidth * 0.72);
+    const height = 300;
+    let left = rect.right + 12;
+    if (left + width > window.innerWidth - 8) left = rect.left - width - 12;
+    left = Math.max(8, Math.min(window.innerWidth - width - 8, left));
+    let top = rect.top + (rect.height - height) / 2;
+    top = Math.max(8, Math.min(window.innerHeight - height - 8, top));
+    setPreview({ left, top, width });
+  }, []);
+
+  const openPreview = (node) => {
+    clearTimeout(closeTimer.current);
+    placePreview(node);
+  };
+  const closePreviewSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setPreview(null), 180);
+  };
+  const portal = preview && createPortal(html`
+    <aside
+      ref=${previewRef}
+      className="game-preview-portal"
+      style=${{ left: `${preview.left}px`, top: `${preview.top}px`, width: `${preview.width}px` }}
+      onPointerEnter=${() => clearTimeout(closeTimer.current)}
+      onPointerLeave=${closePreviewSoon}
+      aria-label=${`${game.name} preview`}
+    >
+      <img src=${game.preview} alt="" />
+      <div className="preview-details">
+        <h3 className="preview-title">${game.name}</h3>
+        <p className="preview-description">${game.description}</p>
+        <div className="preview-tags">${game.tags.map((tag) => html`<${Tag} key=${tag} value=${tag} />`)}</div>
+      </div>
+    </aside>
+  `, document.body);
+
+  return html`<${React.Fragment}>
+    <article className="game-row">
+      <div
+        className="thumb-wrap"
+        tabIndex="0"
+        aria-label=${`${game.name} preview`}
+        onPointerEnter=${(event) => openPreview(event.currentTarget)}
+        onPointerLeave=${closePreviewSoon}
+        onFocus=${(event) => openPreview(event.currentTarget)}
+        onBlur=${closePreviewSoon}
+        onKeyDown=${(event) => { if (event.key === "Escape") setPreview(null); }}
+      >
+        <img className="game-thumb" src=${game.thumb} alt=${`${game.name} thumbnail`} />
+      </div>
+      <div className="game-copy">
+        <h3>${game.name}</h3>
+        <p>${game.summary}</p>
+        <div className="preview-tags">${game.tags.filter((tag) => tag !== "Browser").map((tag) => html`<${Tag} key=${tag} value=${tag} />`)}</div>
+      </div>
+      <a className="play-button" href=${game.href} aria-label=${`Play ${game.name}`} onClick=${(event) => onLaunch(event, game)}>
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg><span className="play-label">Play</span>
+      </a>
+    </article>
+    ${portal}
+  </${React.Fragment}>`;
+}
+
+function QuickSettings({ settings, patchSettings }) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+  useEffect(() => {
+    const onPointerDown = (event) => { if (!menuRef.current?.contains(event.target)) setOpen(false); };
+    const onKeyDown = (event) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKeyDown); };
+  }, []);
+  const toggle = (key) => patchSettings({ [key]: !settings[key] });
+
+  return html`<div className="quick-settings" ref=${menuRef}>
+    <button className=${`menu-button ${open ? "is-open" : ""}`} type="button" aria-label="Quick options" aria-expanded=${open} onClick=${() => setOpen(!open)}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </button>
+    ${open && html`<div className="settings-popover">
+      <p className="popover-title">Quick options & accessibility</p>
+      <div className="setting-line"><div><strong>Dark mode</strong><small>${settings.theme === "dark" ? "Enabled" : "Disabled"}</small></div><label className="theme-switch" aria-label="Toggle dark mode"><input type="checkbox" checked=${settings.theme === "dark"} onChange=${() => patchSettings({ theme: settings.theme === "dark" ? "light" : "dark" })} /><span className="switch-track" /></label></div>
+      ${[["largeText", "Larger text", "Increase interface text size"], ["highContrast", "High contrast", "Make borders and labels clearer"], ["reduceMotion", "Reduce motion", "Limit movement and transitions"], ["sounds", "Cat sounds", "Enable purrs and meows"]].map(([key, title, note]) => html`
+        <div className="setting-line" key=${key}><div><strong>${title}</strong><small>${note}</small></div><input className="setting-check" type="checkbox" checked=${Boolean(settings[key])} onChange=${() => toggle(key)} /></div>
+      `)}
+    </div>`}
+  </div>`;
+}
+
+function CatArtwork({ action }) {
+  return html`<svg className=${`cat-figure ${action === "idle" ? "" : `is-${action}`}`} viewBox="0 0 136 122" role="img" aria-label="A fluffy grey cat">
+    <defs>
+      <linearGradient id="cat-fur" x1="0" y1="0" x2=".9" y2="1"><stop stopColor="#e7e8ec" /><stop offset=".48" stopColor="#aeb3be" /><stop offset="1" stopColor="#747b89" /></linearGradient>
+      <linearGradient id="cat-shadow" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f5eeee" /><stop offset="1" stopColor="#c7bec5" /></linearGradient>
+      <linearGradient id="cat-ear" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e9adb9" /><stop offset="1" stopColor="#bd7888" /></linearGradient>
+    </defs>
+    <g className="cat-body">
+      <g className="cat-tail"><path d="M94 88 C119 92 129 72 117 53 C109 40 98 45 103 55" fill="none" stroke="#687180" strokeWidth="14" strokeLinecap="round" /><path d="M94 88 C119 92 129 72 117 53" fill="none" stroke="#c7cbd3" strokeWidth="5" strokeLinecap="round" /></g>
+      <ellipse cx="67" cy="88" rx="37" ry="25" fill="url(#cat-fur)" />
+      <ellipse cx="67" cy="91" rx="20" ry="15" fill="url(#cat-shadow)" />
+      <g className="cat-paw cat-paw-front-left"><ellipse cx="45" cy="103" rx="12" ry="7" fill="#c5c7ce" stroke="#808796" strokeWidth="1" /><path d="M40 103h3m5 0h3" stroke="#8b8f9a" strokeWidth=".9" /></g>
+      <g className="cat-paw cat-paw-front-right"><ellipse cx="87" cy="103" rx="12" ry="7" fill="#c5c7ce" stroke="#808796" strokeWidth="1" /><path d="M82 103h3m5 0h3" stroke="#8b8f9a" strokeWidth=".9" /></g>
+    </g>
+    <g className="cat-head">
+      <path d="M31 65 L34 22 Q35 11 43 20 L57 39 Q68 35 78 39 L94 19 Q102 11 103 24 L105 65 Q102 91 68 91 Q33 90 31 65Z" fill="url(#cat-fur)" stroke="#78808d" strokeWidth="1.3" />
+      <path d="M39 35 L40 22 L53 42Z M84 42 L99 22 L99 36Z" fill="url(#cat-ear)" />
+      <path d="M53 47 Q68 52 83 47" fill="none" stroke="#89909c" strokeWidth="1.3" strokeLinecap="round" />
+      <g className="cat-eye"><ellipse cx="53" cy="62" rx="6.2" ry="7.2" fill="#f3f1ec" /><ellipse cx="83" cy="62" rx="6.2" ry="7.2" fill="#f3f1ec" /><ellipse cx="54" cy="63" rx="2.6" ry="4.5" fill="#283b3a" /><ellipse cx="84" cy="63" rx="2.6" ry="4.5" fill="#283b3a" /><circle cx="55" cy="61" r="1" fill="#fff" /><circle cx="85" cy="61" r="1" fill="#fff" /></g>
+      <path d="M63 75 Q68 79 73 75 Q68 71 63 75Z" fill="#d68f9e" /><path d="M68 79 Q62 85 56 81 M68 79 Q74 85 80 81" fill="none" stroke="#555965" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="45" cy="78" rx="6" ry="3.5" fill="#edb2bb" opacity=".75" /><ellipse cx="91" cy="78" rx="6" ry="3.5" fill="#edb2bb" opacity=".75" />
+      <path d="M42 76 L22 72 M42 81 L23 84 M94 76 L114 72 M94 81 L113 84" stroke="#727782" strokeWidth="1" strokeLinecap="round" />
+      <path d="M52 45l-5-3m37 3 5-3" stroke="#9299a5" strokeWidth="2" strokeLinecap="round" />
+    </g>
+  </svg>`;
+}
+
+function Bowl({ kind, level, onRefill }) {
+  const isFood = kind === "food";
+  const contents = isFood
+    ? html`<g opacity=${Math.max(.1, level / 100)}><ellipse cx="58" cy="30" rx="26" ry="9" fill="#70431f" /><circle cx="40" cy="27" r="4.2" fill="#b9793e" /><circle cx="53" cy="24" r="4.4" fill="#d29a54" /><circle cx="68" cy="28" r="4" fill="#9c6433" /><circle cx="48" cy="33" r="3.2" fill="#e0b16d" /><circle cx="64" cy="34" r="3" fill="#c68b4e" /></g>`
+    : html`<g opacity=${Math.max(.08, level / 100)}><ellipse cx="58" cy="30" rx="27" ry="9" fill="#57b8e8" /><path d="M33 29 Q45 24 58 29 T83 29" stroke="#ddf7ff" strokeWidth="2" fill="none" /><path d="M42 26q5-3 9 0m20 6q5-3 9 0" stroke="#f1fcff" strokeWidth="1.4" fill="none" opacity=".8" /></g>`;
+  // Changed: each refill target is drawn as a larger, dimensional bowl with visible food or water inside—not a text button.
+  return html`<button className=${`bowl-button bowl-${kind}`} type="button" onClick=${onRefill} aria-label=${isFood ? "Refill food bowl" : "Refill water bowl"} title=${isFood ? "Refill food bowl" : "Refill water bowl"}>
+    <svg viewBox="0 0 116 82" aria-hidden="true">
+      <defs>
+        <linearGradient id=${`bowl-shell-${kind}`} x1="0" y1="0" x2="0.15" y2="1"><stop stopColor=${isFood ? "#e6b37b" : "#b8d9ed"} /><stop offset=".48" stopColor=${isFood ? "#a96938" : "#6d9bb9"} /><stop offset="1" stopColor=${isFood ? "#633d29" : "#3c5d78"} /></linearGradient>
+        <linearGradient id=${`bowl-inside-${kind}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor=${isFood ? "#f5d2a4" : "#d6f1ff"} /><stop offset="1" stopColor=${isFood ? "#b77c49" : "#75b8dc"} /></linearGradient>
+      </defs>
+      <ellipse cx="58" cy="73" rx="40" ry="6" fill="#000" opacity=".28" />
+      <path d="M12 25 Q58 13 104 25 L91 64 Q58 81 25 64Z" fill=${`url(#bowl-shell-${kind})`} stroke=${isFood ? "#58351f" : "#304d66"} strokeWidth="2.2" />
+      <path d="M21 29 Q58 19 95 29 L87 40 Q58 51 29 40Z" fill=${`url(#bowl-inside-${kind})`} stroke=${isFood ? "#8f603a" : "#5784a2"} strokeWidth="1.4" />
+      ${contents}
+      <ellipse cx="58" cy="27" rx="47" ry="11" fill="none" stroke=${isFood ? "#f2c994" : "#d9f2ff"} strokeWidth="4" />
+      <ellipse cx="58" cy="27" rx="44" ry="8.5" fill="none" stroke=${isFood ? "#8f5e36" : "#5788a6"} strokeWidth="1.6" />
+      <path d="M23 45 Q27 62 40 66 M93 45 Q89 62 76 66" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".22" fill="none" />
+      <path d="M43 70 Q58 75 73 70" stroke="#fff" strokeWidth="1.5" opacity=".18" fill="none" />
+    </svg>
+  </button>`;
+}
+
+function RopeToy({ toyRef, ropeRefs }) {
+  const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
+  useEffect(() => {
+    // Changed: match the SVG coordinate system to real screen pixels so the rope cannot stretch, offset, or look snapped.
+    const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  return html`<${React.Fragment}>
+    <svg className="toy-rope-layer" viewBox=${`0 0 ${viewport.width} ${viewport.height}`} preserveAspectRatio="none" aria-hidden="true">
+      <path ref=${ropeRefs.shadow} className="toy-rope-shadow" d="" />
+      <path ref=${ropeRefs.main} className="toy-rope" d="" />
+      <path ref=${ropeRefs.highlight} className="toy-rope-highlight" d="" />
+      <circle className="rope-anchor-knot" cx="0" cy="0" r="4" ref=${ropeRefs.anchor} />
+    </svg>
+    <div className="rope-toy" ref=${toyRef} aria-hidden="true">
+      <svg viewBox="0 0 36 36">
+        <defs><radialGradient id="toy-ball" cx="32%" cy="25%" r="75%"><stop stopColor="#fff0a9"/><stop offset=".42" stopColor="#f4c84e"/><stop offset="1" stopColor="#c57c24"/></radialGradient></defs>
+        <circle cx="18" cy="18" r="15" fill="url(#toy-ball)" stroke="#8f5a22" strokeWidth="1.8"/>
+        <path d="M8 11 Q18 3 28 11 M5 18 Q18 12 31 18 M8 25 Q18 32 28 25 M18 4 Q11 18 18 32 M18 4 Q26 18 18 32" fill="none" stroke="#fff4c9" strokeWidth="1.25" strokeLinecap="round" opacity=".7"/>
+        <circle cx="12" cy="10" r="3.2" fill="#fff8d9" opacity=".85"/>
+      </svg>
+    </div>
+  </${React.Fragment}>`;
+}
+
+function NameDialog({ name, canRename, remaining, onCancel, onSave }) {
+  const [value, setValue] = useState(name);
+  useEffect(() => setValue(name), [name]);
+  return createPortal(html`<div className="name-dialog-backdrop" onPointerDown=${(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+    <form className="name-dialog" onSubmit=${(event) => { event.preventDefault(); if (canRename) onSave(value); }}>
+      <h3>Give your pet a name</h3>
+      <input autoFocus type="text" value=${value} maxLength="18" onChange=${(event) => setValue(event.target.value)} aria-label="Pet name" />
+      ${canRename ? html`<small>Choose any name you like.</small>` : html`<small>You can rename again in ${formatTime(remaining)}.</small>`}
+      <div className="dialog-actions"><button type="button" onClick=${onCancel}>Cancel</button><button className="save-name" type="submit" disabled=${!canRename || !value.trim()}>Save name</button></div>
+    </form>
+  </div>`, document.body);
+}
+
+function Bob({ save, patchCat, themeIsDark }) {
+  const cat = save.cat;
+  const [present, setPresent] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [catPos, setCatPos] = useState({ x: Math.max(12, window.innerWidth - 180), y: Math.max(110, window.innerHeight - 190) });
+  const [action, setAction] = useState("idle");
+  const [playing, setPlaying] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [nameDialog, setNameDialog] = useState(false);
+  const [nameInput, setNameInput] = useState(cat.name);
+  const [sleeping, setSleeping] = useState(false);
+  const [sleepOverride, setSleepOverride] = useState(Boolean(cat.sleepOverride));
+  const [speech, setSpeech] = useState("");
+  const [toast, setToast] = useState("");
+  const [now, setNow] = useState(Date.now());
+  const [eggArmed, setEggArmed] = useState(false);
+
+  const posRef = useRef(catPos);
+  const pointerRef = useRef({ x: window.innerWidth * .52, y: window.innerHeight * .48 });
+  const toyAnchorRef = useRef({ x: window.innerWidth * .52, y: window.innerHeight * .48 });
+  const toyActiveRef = useRef(false);
+  const actionRef = useRef("idle");
+  const sleepingRef = useRef(false);
+  const sleepOverrideRef = useRef(Boolean(cat.sleepOverride));
+  const scheduleRef = useRef(null);
+  const moveRafRef = useRef(0);
+  const toyRafRef = useRef(0);
+  const actionTimerRef = useRef(0);
+  const toastTimerRef = useRef(0);
+  const speechTimerRef = useRef(0);
+  const statusTimerRef = useRef(0);
+  const pounceAtRef = useRef(0);
+  const titleClicksRef = useRef(0);
+  const titleResetRef = useRef(0);
+  const toyRef = useRef(null);
+  const ropeRefs = { shadow: useRef(null), main: useRef(null), highlight: useRef(null), anchor: useRef(null) };
+  const [menuPosition, setMenuPosition] = useState({ left: 0, top: 0 });
+
+  const setPosition = useCallback((next) => {
+    posRef.current = next;
+    setCatPos(next);
+  }, []);
+  const setCurrentAction = useCallback((next) => {
+    actionRef.current = next;
+    setAction(next);
+  }, []);
+  const setSleepState = useCallback((next) => {
+    sleepingRef.current = next;
+    setSleeping(next);
+  }, []);
+  const showToast = useCallback((message) => {
+    setToast(message);
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(""), 1900);
+  }, []);
+  const patchFood = (value) => patchCat({ foodLevel: Math.max(0, Math.min(100, value)) });
+  const patchWater = (value) => patchCat({ waterLevel: Math.max(0, Math.min(100, value)) });
+
+  // Changed: triple-clicking the title arms the cat entrance; five seconds without activity brings him in from the lower edge.
+  // Changed: remember the actual pointer location before play starts, so the rope anchor begins under the cursor.
+  useEffect(() => {
+    const trackPointer = (event) => {
+      if (!document.pointerLockElement) pointerRef.current = { x: event.clientX, y: event.clientY };
+    };
+    window.addEventListener("mousemove", trackPointer, { passive: true });
+    return () => window.removeEventListener("mousemove", trackPointer);
+  }, []);
+
+  useEffect(() => {
+    const title = document.getElementById("page-title");
+    if (!title) return undefined;
+    const onTitleClick = () => {
+      titleClicksRef.current += 1;
+      clearTimeout(titleResetRef.current);
+      titleResetRef.current = setTimeout(() => { titleClicksRef.current = 0; }, 1800);
+      if (titleClicksRef.current >= 3) {
+        titleClicksRef.current = 0;
+        setEggArmed(true);
+      }
+    };
+    title.addEventListener("click", onTitleClick);
+    return () => title.removeEventListener("click", onTitleClick);
+  }, []);
+
+  const enterBob = useCallback(() => {
+    if (present) return;
+    const x = Math.max(12, Math.min(window.innerWidth - 148, window.innerWidth - 184));
+    const y = Math.max(95, window.innerHeight - 185);
+    setPosition({ x, y });
+    setLeaving(false);
+    setPresent(true);
+    setCurrentAction("entering");
+    setTimeout(() => setCurrentAction((current) => current === "entering" ? "idle" : current), 900);
+  }, [present, setPosition, setCurrentAction]);
+
+  useEffect(() => {
+    if (!eggArmed || present) return undefined;
+    let idleTimer = 0;
+    const resetIdleTimer = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(enterBob, 5000);
+    };
+    ["pointermove", "pointerdown", "keydown", "scroll"].forEach((name) => window.addEventListener(name, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+    return () => {
+      clearTimeout(idleTimer);
+      ["pointermove", "pointerdown", "keydown", "scroll"].forEach((name) => window.removeEventListener(name, resetIdleTimer));
+    };
+  }, [eggArmed, present, enterBob]);
+
+  // Changed: sleep times are persisted as a randomized local-time window and checked independently of hover/status rendering.
+  useEffect(() => {
+    let schedule = cat.sleepSchedule;
+    if (!schedule || !Number.isFinite(schedule.bedAt) || !Number.isFinite(schedule.wakeAt) || schedule.wakeAt <= Date.now()) {
+      schedule = randomSleepWindow();
+      scheduleRef.current = schedule;
+      patchCat({ sleepSchedule: schedule, sleepOverride: false });
+      sleepOverrideRef.current = false;
+    } else {
+      scheduleRef.current = schedule;
+    }
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      const windowNow = scheduleRef.current;
+      if (!windowNow) return;
+      if (current >= windowNow.wakeAt) {
+        const next = randomSleepWindow();
+        scheduleRef.current = next;
+        patchCat({ sleepSchedule: next, sleepOverride: false });
+        sleepOverrideRef.current = false;
+        setSleepOverride(false);
+        if (sleepingRef.current) setSleepState(false);
+      } else if (current >= windowNow.bedAt && !sleepOverrideRef.current && !sleepingRef.current) {
+        setSleepState(true);
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle("auto-night", present && sleeping);
+    document.body.classList.toggle("light-mode", !themeIsDark && !(present && sleeping));
+  }, [present, sleeping, themeIsDark]);
+
+  useEffect(() => {
+    sleepingRef.current = sleeping;
+    sleepOverrideRef.current = sleepOverride;
+    if (sleeping) {
+      if (toyActiveRef.current) stopToyPlay();
+      setPlaying(false);
+      setMenuOpen(false);
+      setStatusOpen(false);
+      cancelSelfMotion();
+    }
+  }, [sleeping]);
+
+  useEffect(() => {
+    if (!present || leaving) return undefined;
+    const interval = setInterval(() => {
+      if (sleepingRef.current || toyActiveRef.current) return;
+      const foodLevel = Number(cat.foodLevel ?? 100);
+      const waterLevel = Number(cat.waterLevel ?? 100);
+      patchCat({ foodLevel: Math.max(0, foodLevel - .09), waterLevel: Math.max(0, waterLevel - .14) });
+      if (foodLevel < 35 && Math.random() < .07) visitBowl("eating");
+      else if (waterLevel < 35 && Math.random() < .07) visitBowl("drinking");
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [present, leaving, cat.foodLevel, cat.waterLevel]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!present || leaving || sleeping || playing || menuOpen || action !== "idle") return undefined;
+    const timer = setTimeout(() => roam(), 2600 + Math.random() * 5200);
+    return () => clearTimeout(timer);
+  // Changed: autonomous roaming only starts from idle, so it cannot interrupt eating, drinking, petting, or other actions.
+  }, [present, leaving, sleeping, playing, menuOpen, action, catPos.x, catPos.y]);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(moveRafRef.current);
+    cancelAnimationFrame(toyRafRef.current);
+    clearTimeout(actionTimerRef.current);
+    clearTimeout(statusTimerRef.current);
+  }, []);
+
+  function cancelSelfMotion() {
+    cancelAnimationFrame(moveRafRef.current);
+    moveRafRef.current = 0;
+    if (actionRef.current === "walking" || actionRef.current === "running" || actionRef.current === "chasing") setCurrentAction("idle");
+  }
+
+  function roam() {
+    if (!present || leaving || sleepingRef.current || toyActiveRef.current || menuOpen) return;
+    cancelSelfMotion();
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const start = { ...posRef.current };
+    const target = {
+      x: 12 + Math.random() * Math.max(1, width - 165),
+      y: Math.max(85, height - 255) + Math.random() * 110,
+    };
+    const running = Math.random() < .12;
+    setCurrentAction(running ? "running" : "walking");
+    const duration = Math.max(1300, Math.min(5200, Math.hypot(target.x - start.x, target.y - start.y) * (running ? 5.0 : 8.0)));
+    const started = performance.now();
+    let lastRender = 0;
+    const step = (time) => {
+      if (toyActiveRef.current || sleepingRef.current || leaving) { setCurrentAction("idle"); return; }
+      const progress = Math.min(1, (time - started) / duration);
+      const eased = progress * progress * (3 - 2 * progress);
+      const next = { x: start.x + (target.x - start.x) * eased, y: start.y + (target.y - start.y) * eased };
+      posRef.current = next;
+      if (time - lastRender > 32 || progress === 1) { setCatPos(next); lastRender = time; }
+      if (progress < 1) moveRafRef.current = requestAnimationFrame(step);
+      else { moveRafRef.current = 0; setCurrentAction("idle"); }
+    };
+    moveRafRef.current = requestAnimationFrame(step);
+  }
+
+  function playPurr() {
+    if (!save.settings.sounds) return;
+    try {
+      const AudioClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioClass) return;
+      const context = new AudioClass();
+      const oscillator = context.createOscillator();
+      const wobble = context.createOscillator();
+      const wobbleGain = context.createGain();
+      const gain = context.createGain();
+      const start = context.currentTime;
+      oscillator.type = "sawtooth";
+      oscillator.frequency.value = 34;
+      wobble.frequency.value = 17;
+      wobbleGain.gain.value = 5;
+      wobble.connect(wobbleGain).connect(oscillator.frequency);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(.07, start + .18);
+      gain.gain.setValueAtTime(.07, start + 3.6);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + 4.5);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(start); wobble.start(start);
+      oscillator.stop(start + 4.55); wobble.stop(start + 4.55);
+      oscillator.onended = () => context.close();
+    } catch { /* Audio is optional; a blocked audio context must not break pet interactions. */ }
+  }
+
+  function timedAction(next, duration = 1200) {
+    clearTimeout(actionTimerRef.current);
+    cancelSelfMotion();
+    setCurrentAction(next);
+    actionTimerRef.current = setTimeout(() => setCurrentAction("idle"), duration);
+  }
+
+  function updateStreakAndLove() {
+    const time = Date.now();
+    const lastLoveAt = Number(cat.lastLoveAt || 0);
+    if (!lastLoveAt || time - lastLoveAt >= LOVE_COOLDOWN) {
+      patchCat({ love: Number(cat.love || 0) + 1, lastLoveAt: time });
+      showToast(`${cat.name} feels loved!`);
+    } else {
+      showToast(`${cat.name} is happy. Next affection in ${formatTime(LOVE_COOLDOWN - (time - lastLoveAt))}.`);
+    }
+    const today = localDayKey();
+    if (cat.streakDay !== today) {
+      const yesterday = localDayKey(new Date(time - DAY_MS));
+      const streak = cat.streakDay === yesterday ? Number(cat.streak || 0) + 1 : 1;
+      const unlock = streak >= 7;
+      patchCat({ streak, streakDay: today, secretActionUnlocked: Boolean(cat.secretActionUnlocked || unlock) });
+      if (unlock && !cat.secretActionUnlocked) showToast(`${cat.name} learned a special trick!`);
+    }
+  }
+
+  function petBob() {
+    if (sleepingRef.current || leaving) return;
+    timedAction("petting", 1100);
+    playPurr();
+    updateStreakAndLove();
+  }
+
+  function refillBowl(kind) {
+    if (kind === "food") patchFood(100);
+    else patchWater(100);
+    showToast(kind === "food" ? "Food bowl refilled." : "Water bowl refilled.");
+  }
+
+  function visitBowl(kind) {
+    if (!present || sleepingRef.current || toyActiveRef.current) return;
+    cancelSelfMotion();
+    // Changed: Bob walks to the selected bowl itself rather than to a generic point between the bowls.
+    const target = { x: kind === "eating" ? 8 : 127, y: Math.max(75, window.innerHeight - 146) };
+    const start = { ...posRef.current };
+    const began = performance.now();
+    const duration = 850;
+    setCurrentAction("walking");
+    const step = (time) => {
+      const p = Math.min(1, (time - began) / duration);
+      const eased = p * p * (3 - 2 * p);
+      const next = { x: start.x + (target.x - start.x) * eased, y: start.y + (target.y - start.y) * eased };
+      posRef.current = next; setCatPos(next);
+      if (p < 1) moveRafRef.current = requestAnimationFrame(step);
+      else {
+        // Changed: eating and drinking replenish the matching stat; refilling the physical bowl remains a separate click action.
+        timedAction(kind, 2300);
+        if (kind === "eating") patchFood(Number(cat.foodLevel || 0) + 58);
+        else patchWater(Number(cat.waterLevel || 0) + 58);
+      }
+    };
+    moveRafRef.current = requestAnimationFrame(step);
+  }
+
+  function stopToyPlay(showMessage = false) {
+    toyActiveRef.current = false;
+    setPlaying(false);
+    cancelAnimationFrame(toyRafRef.current);
+    toyRafRef.current = 0;
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (toyRef.current) toyRef.current.style.display = "none";
+    [ropeRefs.shadow.current, ropeRefs.main.current, ropeRefs.highlight.current].forEach((path) => path?.setAttribute("d", ""));
+    ropeRefs.anchor.current?.setAttribute("r", "0");
+    setCurrentAction("idle");
+    if (showMessage) showToast("Toy play finished.");
+  }
+
+  // Changed: the cursor anchors one end of a Verlet rope; the round toy at the opposite end is the target Bob chases.
+  function startToyPlay() {
+    if (sleepingRef.current || toyActiveRef.current) return;
+    cancelSelfMotion();
+    setMenuOpen(false);
+    toyActiveRef.current = true;
+    setPlaying(true);
+    const point = pointerRef.current.x > 0 ? pointerRef.current : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    toyAnchorRef.current = { ...point };
+    try {
+      const promise = document.body.requestPointerLock?.();
+      if (promise && typeof promise.catch === "function") promise.catch(() => {});
+    } catch { /* Pointer-lock denial falls back to ordinary pointer movement inside the page. */ }
+    showToast("Move the cursor to swing the ball. Press Esc to stop.");
+  }
+
+  useEffect(() => {
+    if (!playing || !present || leaving) return undefined;
+    const segmentCount = 13;
+    const segmentLength = 11.5;
+    const anchor = toyAnchorRef.current;
+    const nodes = Array.from({ length: segmentCount + 1 }, (_, index) => ({
+      x: anchor.x,
+      y: anchor.y + index * segmentLength,
+      oldX: anchor.x,
+      oldY: anchor.y + index * segmentLength,
+    }));
+    let lastCatRender = 0;
+    let lastPounce = 0;
+    let pointerWasLocked = false;
+
+    const onMouseMove = (event) => {
+      if (document.pointerLockElement) {
+        // Changed: the virtual cursor anchor follows pointer-lock deltas but stays inside the viewport, even while the real cursor is locked.
+        toyAnchorRef.current = {
+          x: Math.max(0, Math.min(window.innerWidth, toyAnchorRef.current.x + (event.movementX || 0))),
+          y: Math.max(0, Math.min(window.innerHeight, toyAnchorRef.current.y + (event.movementY || 0))),
+        };
+      } else {
+        toyAnchorRef.current = { x: event.clientX, y: event.clientY };
+      }
+      pointerRef.current = { x: event.clientX, y: event.clientY };
+    };
+    const onPointerLockChange = () => {
+      if (document.pointerLockElement) {
+        pointerWasLocked = true;
+      } else {
+        if (pointerWasLocked && toyActiveRef.current) stopToyPlay(true);
+      }
+    };
+    const onKeyDown = (event) => { if (event.key === "Escape" && toyActiveRef.current) stopToyPlay(true); };
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    document.addEventListener("pointerlockchange", onPointerLockChange);
+    document.addEventListener("keydown", onKeyDown);
+
+    const pathFromNodes = () => {
+      let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+      for (let index = 1; index < nodes.length - 1; index += 1) {
+        const midpointX = (nodes[index].x + nodes[index + 1].x) / 2;
+        const midpointY = (nodes[index].y + nodes[index + 1].y) / 2;
+        d += ` Q ${nodes[index].x.toFixed(1)} ${nodes[index].y.toFixed(1)} ${midpointX.toFixed(1)} ${midpointY.toFixed(1)}`;
+      }
+      const last = nodes[nodes.length - 1];
+      d += ` T ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+      return d;
+    };
+
+    const frame = (time) => {
+      if (!toyActiveRef.current) return;
+      const fixed = toyAnchorRef.current;
+      nodes[0].x = fixed.x; nodes[0].y = fixed.y;
+      for (let index = 1; index < nodes.length; index += 1) {
+        const node = nodes[index];
+        const velocityX = (node.x - node.oldX) * .991;
+        const velocityY = (node.y - node.oldY) * .991;
+        node.oldX = node.x; node.oldY = node.y;
+        node.x += velocityX;
+        node.y += velocityY + .48;
+      }
+      // Changed: repeated distance constraints preserve rope length while gravity and inertia create a hanging, swinging line.
+      for (let iteration = 0; iteration < 9; iteration += 1) {
+        nodes[0].x = fixed.x; nodes[0].y = fixed.y;
+        for (let index = 0; index < segmentCount; index += 1) {
+          const a = nodes[index], b = nodes[index + 1];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const distance = Math.max(.001, Math.hypot(dx, dy));
+          const error = (distance - segmentLength) / distance;
+          const offsetX = dx * error, offsetY = dy * error;
+          if (index === 0) { b.x -= offsetX; b.y -= offsetY; }
+          else { a.x += offsetX * .5; a.y += offsetY * .5; b.x -= offsetX * .5; b.y -= offsetY * .5; }
+        }
+      }
+      const d = pathFromNodes();
+      [ropeRefs.shadow.current, ropeRefs.main.current, ropeRefs.highlight.current].forEach((path) => path?.setAttribute("d", d));
+      if (ropeRefs.anchor.current) {
+        ropeRefs.anchor.current.setAttribute("cx", fixed.x.toFixed(1));
+        ropeRefs.anchor.current.setAttribute("cy", fixed.y.toFixed(1));
+      }
+      const toyEnd = nodes[nodes.length - 1];
+      const beforeToy = nodes[nodes.length - 2];
+      const angle = Math.atan2(toyEnd.y - beforeToy.y, toyEnd.x - beforeToy.x) * 180 / Math.PI + 90;
+      if (toyRef.current) {
+        toyRef.current.style.display = "block";
+        toyRef.current.style.left = `${toyEnd.x}px`;
+        toyRef.current.style.top = `${toyEnd.y}px`;
+        toyRef.current.style.transform = `rotate(${angle}deg)`;
+      }
+
+      // Changed: chase calculations use the ball toy's simulated endpoint, never the cursor's anchor position.
+      const current = posRef.current;
+      const catCenter = { x: current.x + 68, y: current.y + 62 };
+      const dx = toyEnd.x - catCenter.x;
+      const dy = toyEnd.y - catCenter.y;
+      const distance = Math.hypot(dx, dy);
+      if (actionRef.current !== "pouncing") {
+        const targetX = Math.max(8, Math.min(window.innerWidth - 145, toyEnd.x - 68));
+        const targetY = Math.max(8, Math.min(window.innerHeight - 132, toyEnd.y - 62));
+        const towardX = targetX - current.x;
+        const towardY = targetY - current.y;
+        const towardDistance = Math.hypot(towardX, towardY);
+        if (towardDistance > 6) {
+          const speed = towardDistance > 160 ? 2.8 : 1.7;
+          const next = { x: current.x + (towardX / towardDistance) * speed, y: current.y + (towardY / towardDistance) * speed };
+          posRef.current = next;
+          if (time - lastCatRender > 32) { setCatPos(next); lastCatRender = time; }
+          if (actionRef.current !== "chasing") setCurrentAction("chasing");
+        } else if (actionRef.current !== "pouncing" && actionRef.current !== "idle") {
+          // Changed: stop the run cycle when Bob reaches the toy instead of running in place.
+          setCurrentAction("idle");
+        }
+      }
+      if (distance < 62 && time - lastPounce > 1450 && actionRef.current !== "pouncing") {
+        lastPounce = time;
+        setCurrentAction("pouncing");
+        // Changed: trigger a visible recoil on the toy as Bob swats it, alongside the paw-swipe animation.
+        if (toyRef.current) {
+          toyRef.current.classList.remove("is-hit");
+          void toyRef.current.offsetWidth;
+          toyRef.current.classList.add("is-hit");
+        }
+        // Changed: invert Verlet history to fling the ball away from the cat after contact; a zero-distance hit kicks it upward.
+        const pushX = distance > 1 ? dx / distance : 0;
+        const pushY = distance > 1 ? dy / distance : -1;
+        beforeToy.oldX -= pushX * 20;
+        beforeToy.oldY -= pushY * 14;
+        toyEnd.oldX -= pushX * 14;
+        toyEnd.oldY -= pushY * 18;
+        setTimeout(() => { if (toyActiveRef.current) setCurrentAction("chasing"); }, 650);
+      }
+      toyRafRef.current = requestAnimationFrame(frame);
+    };
+    toyRafRef.current = requestAnimationFrame(frame);
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("pointerlockchange", onPointerLockChange);
+      document.removeEventListener("keydown", onKeyDown);
+      cancelAnimationFrame(toyRafRef.current);
+    };
+  }, [playing, present, leaving, setCurrentAction]);
+
+  // Changed: menu position is calculated from Bob's own live position, not the right-click coordinates.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const size = 206;
+    const left = Math.max(8, Math.min(window.innerWidth - size - 8, catPos.x + 68 - size / 2));
+    const top = Math.max(8, Math.min(window.innerHeight - size - 8, catPos.y + 62 - size / 2));
+    setMenuPosition({ left, top });
+  }, [menuOpen, catPos]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (!event.target.closest(".radial-menu") && !event.target.closest(".cat-stage")) setMenuOpen(false);
+    };
+    const onContextMenu = (event) => {
+      if (!event.target.closest(".cat-stage")) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("contextmenu", onContextMenu);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("contextmenu", onContextMenu);
+    };
+  }, [menuOpen]);
+
+  function toggleSleep() {
+    setMenuOpen(false);
+    if (sleepingRef.current) {
+      setSleepOverride(true);
+      sleepOverrideRef.current = true;
+      patchCat({ sleepOverride: true });
+      setSleepState(false);
+      setCurrentAction("idle");
+      showToast(`${cat.name} is awake.`);
+    } else {
+      stopToyPlay();
+      setSleepOverride(true);
+      sleepOverrideRef.current = true;
+      patchCat({ sleepOverride: true });
+      setSleepState(true);
+      setCurrentAction("sleeping");
+      showToast(`${cat.name} is sleeping.`);
+    }
+  }
+
+  function talkToBob() {
+    const lines = ["Mrrp?", "You called?", "I was having a nap.", "That toy looks suspicious.", "Prrrr…", "Meow!", "I like this corner.", "Can I have a treat?"];
+    setSpeech(lines[Math.floor(Math.random() * lines.length)]);
+    clearTimeout(speechTimerRef.current);
+    speechTimerRef.current = setTimeout(() => setSpeech(""), 2600);
+    setMenuOpen(false);
+  }
+
+  function openSettings() {
+    setMenuOpen(false);
+    setNameInput(cat.name);
+    setNameDialog(true);
+  }
+
+  function saveName(value) {
+    const cleaned = value.trim().slice(0, 18);
+    if (!cleaned || !canRename) return;
+    patchCat({ name: cleaned, hasRenamed: true, lastRenameAt: Date.now() });
+    setNameDialog(false);
+    showToast(`Hello, ${cleaned}!`);
+  }
+
+  function hideBob() {
+    if (!present || leaving) return;
+    stopToyPlay();
+    cancelSelfMotion();
+    setMenuOpen(false);
+    setStatusOpen(false);
+    setNameDialog(false);
+    setSpeech("");
+    setLeaving(true);
+    setCurrentAction("hiding");
+    setTimeout(() => {
+      setPresent(false);
+      setLeaving(false);
+      setCurrentAction("idle");
+      setEggArmed(false);
+    }, 790);
+  }
+
+  function handleAction(actionKey) {
+    setMenuOpen(false);
+    if (actionKey === "play") { if (playing) stopToyPlay(); else startToyPlay(); return; }
+    if (actionKey === "brush") { if (sleepingRef.current) return; timedAction("brushing", 2400); playPurr(); return; }
+    if (actionKey === "talk") { talkToBob(); return; }
+    if (actionKey === "sleep") { toggleSleep(); return; }
+    if (actionKey === "settings") { openSettings(); return; }
+    if (actionKey === "hide") { hideBob(); return; }
+    if (actionKey === "dance") { if (cat.secretActionUnlocked) timedAction("dancing", 2400); showToast("A little dance!"); }
+  }
+
+  const cooldown = Math.max(0, LOVE_COOLDOWN - (now - Number(cat.lastLoveAt || 0)));
+  const renameRemaining = Math.max(0, RENAME_COOLDOWN - (now - Number(cat.lastRenameAt || 0)));
+  const canRename = !cat.hasRenamed || renameRemaining === 0;
+  const loveProgress = cat.lastLoveAt ? Math.max(0, Math.min(100, (1 - cooldown / LOVE_COOLDOWN) * 100)) : 100;
+  const radialActions = [
+    ["play", playing ? "⏹" : "🧶", playing ? "Stop playing" : "Play with toy"],
+    ["brush", "🪮", "Brush"],
+    ["talk", "💬", "Talk"],
+    ["sleep", sleeping ? "☀️" : "🌙", sleeping ? "Wake" : "Sleep"],
+    ["settings", "⚙️", "Pet settings / rename"],
+    ["hide", "↘", "Hide cat"],
+  ];
+  if (cat.secretActionUnlocked) radialActions.push(["dance", "✨", "Special dance"]);
+
+  const menuLeft = menuPosition.left;
+  const menuTop = menuPosition.top;
+  const statusLeft = Math.max(8, Math.min(window.innerWidth - 244, catPos.x + 115));
+  const statusTop = Math.max(8, Math.min(window.innerHeight - 140, catPos.y - 4));
+  const speechLeft = Math.max(8, Math.min(window.innerWidth - 210, catPos.x + 82));
+  const speechTop = Math.max(8, catPos.y - 12);
+
+  if (!present) return null;
+  return createPortal(html`<${React.Fragment}>
+    <div className=${`bob-world ${leaving ? "is-leaving" : ""}`}>
+      <aside
+        className="cat-stage"
+        style=${{ left: `${catPos.x}px`, top: `${catPos.y}px` }}
+        onContextMenu=${(event) => {
+          event.preventDefault();
+          if (!leaving) {
+            cancelSelfMotion();
+            const size = 206;
+            const left = Math.max(8, Math.min(window.innerWidth - size - 8, posRef.current.x + 68 - size / 2));
+            const top = Math.max(8, Math.min(window.innerHeight - size - 8, posRef.current.y + 62 - size / 2));
+            setMenuPosition({ left, top });
+            setMenuOpen(true);
+          }
+        }}
+        onPointerEnter=${() => { if (!leaving && !statusOpen) { clearTimeout(statusTimerRef.current); setStatusOpen(true); } }}
+        onPointerLeave=${() => { clearTimeout(statusTimerRef.current); statusTimerRef.current = setTimeout(() => setStatusOpen(false), 700); }}
+      >
+        <button type="button" className=${`cat-hitbox ${action === "petting" ? "is-petting" : ""}`} aria-label=${`Pet ${cat.name}`} onClick=${petBob}>
+          <span className="cat-heart" aria-hidden="true">♥</span>
+          <span className="cat-sleep-z" aria-hidden="true">Zzz</span>
+          ${action === "pouncing" && html`<span className="pounce-burst" aria-hidden="true">✦</span>`}
+          <${CatArtwork} action=${leaving ? "hiding" : sleeping ? "sleeping" : action} />
+        </button>
+      </aside>
+
+      <div className="bowl-station" onPointerEnter=${() => clearTimeout(statusTimerRef.current)}>
+        <${Bowl} kind="food" level=${Number(cat.foodLevel ?? 100)} onRefill=${() => refillBowl("food")} />
+        <${Bowl} kind="water" level=${Number(cat.waterLevel ?? 100)} onRefill=${() => refillBowl("water")} />
+      </div>
+
+      ${menuOpen && html`<nav className="radial-menu" style=${{ left: `${menuLeft}px`, top: `${menuTop}px` }} aria-label="Cat actions">
+        ${radialActions.map(([key, icon, label], index) => html`<button key=${key} className="radial-button" type="button" data-position=${index} title=${label} aria-label=${label} onClick=${() => handleAction(key)}>${icon}</button>`)}
+        <button className="radial-close" type="button" aria-label="Close actions" title="Close" onClick=${() => setMenuOpen(false)}>×</button>
+      </nav>`}
+
+      ${statusOpen && html`<section
+        className="status-card"
+        style=${{ left: `${statusLeft}px`, top: `${statusTop}px` }}
+        aria-label=${`${cat.name} status`}
+        onPointerEnter=${() => clearTimeout(statusTimerRef.current)}
+        onPointerLeave=${() => { clearTimeout(statusTimerRef.current); statusTimerRef.current = setTimeout(() => setStatusOpen(false), 250); }}
+      >
+        <strong className=${`status-name ${cat.name.trim().toLowerCase() === "oorecco" ? "is-oorecco" : ""}`}>${cat.name}</strong>
+        <div className="status-stat-line"><span>LOVE</span><strong>${cat.love} ♥</strong></div>
+        <div className="love-bar" role="progressbar" aria-label="Love progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(loveProgress)}><div className="love-fill" style=${{ width: `${loveProgress}%` }} /></div>
+        <div className="status-foot"><span>🔥 ${cat.streak} day${cat.streak === 1 ? "" : "s"}</span><span>${cooldown ? `Next ${formatTime(cooldown)}` : "Love ready"}</span></div>
+      </section>`}
+
+      ${playing && html`<${RopeToy} toyRef=${toyRef} ropeRefs=${ropeRefs} />`}
+      ${sleeping && html`<div className="night-indicator" aria-live="polite"><span aria-hidden="true">☾</span><span>Night mode · sleeping</span></div>`}
+      ${speech && html`<div className="cat-speech" style=${{ left: `${speechLeft}px`, top: `${speechTop}px` }}>${speech}</div>`}
+      ${toast && html`<div className="toast is-visible" role="status" aria-live="polite">${toast}</div>`}
+    </div>
+    ${nameDialog && html`<${NameDialog} name=${nameInput} canRename=${canRename} remaining=${renameRemaining} onCancel=${() => setNameDialog(false)} onSave=${saveName} />`}
+  </${React.Fragment}>`, document.body);
+}
+
+function App() {
+  const [save, setSave] = useState(loadSave);
+  const settings = save.settings;
+  const [search, setSearch] = useState(settings.gameSearch);
+  const [selectedTags, setSelectedTags] = useState(settings.selectedTags);
+  const [allGamesEnabled, setAllGamesEnabled] = useState(settings.allGamesEnabled);
+  const [launchGame, setLaunchGame] = useState("");
+  const launchTimer = useRef(0);
+
+  // Changed: settings and pet data are serialized together; game definitions never enter this save object.
+  useEffect(() => { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }, [save]);
+  useEffect(() => {
+    const theme = settings.theme === "light" ? "light" : "dark";
+    localStorage.setItem("oorecco-theme", theme);
+    document.body.classList.toggle("large-text", settings.largeText);
+    document.body.classList.toggle("high-contrast", settings.highContrast);
+    document.body.classList.toggle("reduce-motion", settings.reduceMotion);
+  }, [settings]);
+
+  const patchSection = useCallback((section, patch) => {
+    setSave((previous) => ({ ...previous, [section]: { ...previous[section], ...patch } }));
+  }, []);
+  const patchSettings = useCallback((patch) => patchSection("settings", patch), [patchSection]);
+  const patchCat = useCallback((patch) => patchSection("cat", patch), [patchSection]);
+
+  useEffect(() => { patchSettings({ gameSearch: search }); }, [search]);
+  useEffect(() => { patchSettings({ selectedTags, allGamesEnabled }); }, [selectedTags, allGamesEnabled]);
+
+  const visibleGames = useMemo(() => GAMES.filter((game) => {
+    if (!allGamesEnabled && selectedTags.length === 0) return false;
+    if (!allGamesEnabled && !selectedTags.every((tag) => game.tags.includes(tag))) return false;
+    const query = search.trim().toLowerCase();
+    return !query || `${game.name} ${game.summary} ${game.description} ${game.tags.join(" ")} ${game.search}`.toLowerCase().includes(query);
+  }), [search, selectedTags, allGamesEnabled]);
+
+  function toggleFilter(tag) {
+    if (tag === "all") {
+      if (allGamesEnabled && selectedTags.length === 0) setAllGamesEnabled(false);
+      else { setAllGamesEnabled(true); setSelectedTags([]); }
+      return;
+    }
+    setAllGamesEnabled(false);
+    setSelectedTags((current) => current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]);
+  }
+  function clearFilters() {
+    setSearch(""); setSelectedTags([]); setAllGamesEnabled(true);
+  }
+  function launch(event, game) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    setLaunchGame(game.name);
+    clearTimeout(launchTimer.current);
+    launchTimer.current = setTimeout(() => { window.location.assign(game.href); }, 520);
+  }
+
+  return html`<${React.Fragment}>
+    <main className="page-shell">
+      <header className="topbar">
+        <div><h1 id="page-title">My games</h1><p className="subtitle">A collection of games I've made.</p></div>
+        <${QuickSettings} settings=${settings} patchSettings=${patchSettings} />
+      </header>
+
+      <section className="games-section" aria-labelledby="games-heading">
+        <div className="section-heading"><h2 id="games-heading">Available games</h2><span>${visibleGames.length} game${visibleGames.length === 1 ? "" : "s"}</span></div>
+        <div className="discovery">
+          <div className="search-row">
+            <label className="search-box" htmlFor="game-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg><input id="game-search" type="search" placeholder="Search games or tags…" autoComplete="off" value=${search} onChange=${(event) => setSearch(event.target.value)} /></label>
+            <button className="clear-search" type="button" onClick=${clearFilters}>Clear</button>
+          </div>
+          <p className="filter-label">Browse by tags</p>
+          <div className="filter-chips" aria-label="Filter games by tag">
+            <button className=${`filter-chip ${!allGamesEnabled && selectedTags.length === 0 ? "is-disabled" : ""}`} type="button" data-filter="all" aria-pressed=${allGamesEnabled && selectedTags.length === 0} onClick=${() => toggleFilter("all")}>All games</button>
+            ${FILTERS.map((tag) => html`<button key=${tag} className="filter-chip" type="button" data-filter=${tag} aria-pressed=${selectedTags.includes(tag)} onClick=${() => toggleFilter(tag)}>${tag}</button>`)}
+          </div>
+        </div>
+        <div className="game-list" aria-live="polite">
+          ${visibleGames.map((game) => html`<${GameCard} key=${game.id} game=${game} onLaunch=${launch} />`)}
+        </div>
+        ${visibleGames.length === 0 && html`<div className="empty-state">No games match those filters. Try another tag or search.</div>`}
+      </section>
+      <div className="cat-habitat" aria-hidden="true" />
+    </main>
+    <footer>© ${new Date().getFullYear()} Oorecco</footer>
+    <${Bob} save=${save} patchCat=${patchCat} themeIsDark=${settings.theme !== "light"} />
+    ${launchGame && html`<div className="launch-screen is-visible" role="status" aria-live="assertive"><div className="launch-content"><span className="launch-spinner" aria-hidden="true" /><span>Starting ${launchGame}…</span></div></div>`}
+  </${React.Fragment}>`;
+}
+
+createRoot(document.getElementById("root")).render(html`<${App} />`);</script></body></html>
